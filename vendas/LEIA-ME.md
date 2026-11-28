@@ -33,12 +33,18 @@ ou ausência de risco.
 2. **Formação, certificações e registro profissional** da Morgana, com o nome exato.
    No Google ela aparece como "Esteticista" — a página não afirma nenhuma formação
    que não tenha sido confirmada por ela.
-3. **Marca e modelo do equipamento**, e por que foi escolhido.
-4. **Antes e depois** com autorização por escrito de cada cliente.
-5. **Preço**: decidir se a página mostra faixa de valores ou não.
-6. **Horário de atendimento** e, se houver, as **cidades do atendimento itinerante**.
-7. **Recursos de conforto** durante a sessão (anestésico, resfriamento), para a
+3. **Antes e depois** com autorização por escrito de cada cliente.
+4. **Horário de atendimento** e, se houver, as **cidades do atendimento itinerante**.
+5. **Recursos de conforto** durante a sessão (anestésico, resfriamento), para a
    resposta da pergunta "dói?".
+
+## Já respondido pela Morgana (28/11/2026)
+
+- **Equipamento:** Ômer Smart, da Medical San — laser Nd:YAG Q-Switched, dois
+  comprimentos de onda (1064 nm e 532 nm), dedicado só a remoção de pigmento.
+  Já está na seção "Quem é a Morgana" e virou um argumento na parte técnica.
+- **Preço:** não entra faixa na página; o valor sai só na avaliação. A resposta da
+  pergunta "quanto custa?" já reflete isso.
 
 ## Depois de aprovada
 
