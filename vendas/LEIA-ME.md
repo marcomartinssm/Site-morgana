@@ -28,23 +28,37 @@ ou ausência de risco.
 
 ## O que falta antes de publicar
 
-1. **Fotos.** Nenhuma foto real na página. Os quadros tracejados dizem exatamente que
-   foto entra em cada lugar e em que proporção.
-2. **Formação, certificações e registro profissional** da Morgana, com o nome exato.
+1. **Formação, certificações e registro profissional** da Morgana, com o nome exato.
    No Google ela aparece como "Esteticista" — a página não afirma nenhuma formação
    que não tenha sido confirmada por ela.
-3. **Antes e depois** com autorização por escrito de cada cliente.
-4. **Horário de atendimento** e, se houver, as **cidades do atendimento itinerante**.
-5. **Recursos de conforto** durante a sessão (anestésico, resfriamento), para a
-   resposta da pergunta "dói?".
+2. **Retrato da Morgana** olhando para a câmera, para a seção "Quem é a Morgana".
+   A foto dela atendendo já está no topo; falta o retrato.
+3. **Número de sessões** de cada caso de sobrancelha. Os três casos de tatuagem já
+   têm (4, 4 e 5 sessões); os de micropigmentação estão sem número na legenda.
+4. **Autorização por escrito** das clientes dos oito casos antes de tirar o `noindex`.
+5. **Horário de atendimento.**
+6. **Brow Repair:** confirmar o que entra nesse serviço.
 
-## Já respondido pela Morgana (28/11/2026)
+## Já respondido pela Morgana
+
+**28/11/2026**
 
 - **Equipamento:** Ômer Smart, da Medical San — laser Nd:YAG Q-Switched, dois
   comprimentos de onda (1064 nm e 532 nm), dedicado só a remoção de pigmento.
-  Já está na seção "Quem é a Morgana" e virou um argumento na parte técnica.
-- **Preço:** não entra faixa na página; o valor sai só na avaliação. A resposta da
-  pergunta "quanto custa?" já reflete isso.
+  Está na seção "Quem é a Morgana" e virou um argumento na parte técnica.
+- **Preço:** não entra faixa na página; o valor sai só na avaliação.
+
+**29/11/2026**
+
+- **Cidades:** o atendimento fixo é em Araranguá. Nas outras cidades não há período
+  definido — as viagens acontecem por demanda, quando fecha agenda. A resposta da
+  pergunta "onde você atende?" diz isso e convida quem é de fora a entrar na fila.
+- **Dor:** ela não usa anestésico nem resfriamento. O que oferece é respeitar o
+  limite da cliente, ir com calma e conversar sobre isso na avaliação. A resposta
+  de "dói?" reproduz essa posição, sem prometer que não dói.
+- **Fotos:** chegaram a foto dela atendendo (topo da página), a do Ômer Smart (seção
+  técnica) e oito casos de antes e depois — cinco de micropigmentação de sobrancelha
+  e três de tatuagem.
 
 ## Depois de aprovada
 
