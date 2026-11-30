@@ -21,6 +21,7 @@ Nenhum dado da página foi inventado. Tudo abaixo é verificável:
 | Endereço e telefone | Perfil do Google |
 | "Remova aquilo que não faz mais sentido para você" | Frase da própria Morgana, da bio do Instagram |
 | Lembrete 3 dias antes, orientação pós-sessão e histórico registrado | Fluxos que já rodam no sistema (n8n + CRM) |
+| Número de sessões de cada caso do antes e depois | Informado pela Morgana, caso a caso |
 
 A explicação de como o laser funciona é geral e conservadora: fala de fragmentação do
 pigmento e eliminação pelo sistema linfático, sem prometer resultado, número de sessões
@@ -33,11 +34,9 @@ ou ausência de risco.
    que não tenha sido confirmada por ela.
 2. **Retrato da Morgana** olhando para a câmera, para a seção "Quem é a Morgana".
    A foto dela atendendo já está no topo; falta o retrato.
-3. **Número de sessões** de cada caso de sobrancelha. Os três casos de tatuagem já
-   têm (4, 4 e 5 sessões); os de micropigmentação estão sem número na legenda.
-4. **Autorização por escrito** das clientes dos oito casos antes de tirar o `noindex`.
-5. **Horário de atendimento.**
-6. **Brow Repair:** confirmar o que entra nesse serviço.
+3. **Autorização por escrito** das clientes dos oito casos antes de tirar o `noindex`.
+4. **Horário de atendimento.**
+5. **Brow Repair:** confirmar o que entra nesse serviço.
 
 ## Já respondido pela Morgana
 
@@ -59,6 +58,11 @@ ou ausência de risco.
 - **Fotos:** chegaram a foto dela atendendo (topo da página), a do Ômer Smart (seção
   técnica) e oito casos de antes e depois — cinco de micropigmentação de sobrancelha
   e três de tatuagem.
+- **Sessões:** ela marcou o número de sessões em cima de cada foto de sobrancelha.
+  Na ordem em que aparecem na galeria: traço escuro e fechado, **6**; contorno
+  endurecido, **2**; excesso de pigmento, **2**; pigmento acinzentado, **3**;
+  contorno pesado, **2**. As tatuagens já estavam com 4, 4 e 4→5 sessões. Cada
+  legenda mostra esse número em um selo.
 
 ## Depois de aprovada
 

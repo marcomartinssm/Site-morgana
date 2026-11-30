@@ -852,5 +852,19 @@ section[id] { scroll-margin-top: 86px; }
   color: var(--plum-900);
 }
 
+.ba-ses {
+  display: block;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--plum-50);
+  color: var(--plum-700);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 900px) { .ba-masonry { column-count: 2; } }
 @media (max-width: 560px) { .ba-masonry { column-count: 1; } }
