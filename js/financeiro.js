@@ -637,6 +637,7 @@ function renderTxList() {
           <div class="tx-date">Comp. ${x.dt}</div>
           ${x.rec && x.quit && x.quit !== x.dt ? `<div class="tx-date tx-date-cash">Caixa ${x.quit}</div>` : ''}
         </div>
+        ${x.id ? `<button class="tx-edit" onclick="openEditTx('${x.id}')" title="Editar lançamento">${icon('pencil')}</button>` : ''}
         ${x.id ? `<button class="tx-del" onclick="deleteTx('${x.id}')" title="Excluir">${icon('trash')}</button>` : ''}
       </div>`;
   }).join('');
@@ -702,6 +703,84 @@ function saveReceipt() {
   tx.quit = fmtDateBR(quitKey);
   sbUpdateTxReceipt(tx);
   closeModal('receiptModal');
+  afterTxChange();
+}
+
+// ── Edição de um lançamento já feito ──
+// Vale também depois de quitado: corrigir um valor digitado errado não deveria
+// obrigar a desmarcar o pagamento, excluir e lançar tudo de novo.
+let editTxId = null;
+let editCC = null;
+let editFP = null;
+
+function openEditTx(id) {
+  const tx = transactions.find(x => x.id === id);
+  if (!tx) return;
+  const income = isIncome(tx);
+  editTxId = id;
+  editCC = tx.cc;
+  editFP = tx.fp;
+
+  $('etDesc').value = tx.d;
+  $('etVal').value = tx.v;
+  $('etDt').value = dtToKey(tx.dt);
+  $('etDtLabel').textContent = income ? 'Data de competência' : 'Data de vencimento';
+  $('etFPLabel').textContent = income ? 'Forma de recebimento' : 'Forma de pagamento';
+  $('etQuitGroup').style.display = tx.rec ? '' : 'none';
+  $('etQuit').value = tx.quit ? dtToKey(tx.quit) : '';
+  $('etQuitHint').textContent = income
+    ? 'Dia em que o dinheiro caiu na conta.'
+    : 'Dia em que o valor saiu da conta.';
+
+  const warn = $('etWarn');
+  const aviso = editTxWarning(tx);
+  warn.textContent = aviso || '';
+  warn.style.display = aviso ? '' : 'none';
+
+  renderEditTxChips();
+  openModal('editTxModal');
+}
+
+// De onde veio o lançamento muda o que a edição significa
+function editTxWarning(tx) {
+  if (apptSvcByTxId()[String(tx.id)]) {
+    return 'Esta receita veio de um atendimento da agenda. Mudar o valor aqui não muda o valor no agendamento nem o total gasto na ficha da cliente.';
+  }
+  if (!String(tx.id).startsWith('tx')) {
+    return 'Lançamento importado da planilha. Editando aqui, o sistema deixa de bater com ela neste item.';
+  }
+  return '';
+}
+
+function renderEditTxChips() {
+  $('etCCChips').innerHTML = centros.map(c => catalogChip(c, 'cc-chip', editCC === c.id, `editCC='${c.id}';renderEditTxChips()`)).join('');
+  $('etFPChips').innerHTML = formasPag.map(f => catalogChip(f, 'fp-chip', editFP === f.id, `editFP='${f.id}';renderEditTxChips()`)).join('');
+}
+
+function saveEditTx() {
+  const tx = transactions.find(x => x.id === editTxId);
+  if (!tx) return;
+  const desc = $('etDesc').value.trim();
+  const val = parseFloat($('etVal').value);
+  const dtKey = $('etDt').value;
+  if (!desc) { $('etDesc').focus(); return; }
+  if (!(val > 0)) { $('etVal').focus(); return; }
+  if (!dtKey) { $('etDt').focus(); return; }
+  if (tx.rec && !$('etQuit').value) {
+    alert('Informe a data de quitação.');
+    return;
+  }
+
+  tx.d = desc;
+  tx.v = val;
+  tx.dt = fmtDateBR(dtKey);
+  tx.cc = editCC || tx.cc;
+  tx.fp = editFP || tx.fp;
+  tx.ic = TX_ICONS[tx.cc] || tx.ic;
+  if (tx.rec) tx.quit = fmtDateBR($('etQuit').value);
+
+  sbUpdateTx(tx);
+  closeModal('editTxModal');
   afterTxChange();
 }
 
