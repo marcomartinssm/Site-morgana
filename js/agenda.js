@@ -382,12 +382,54 @@ function searchApptClient(q) {
           <span class="stage-pill stage-pill-xs" style="background:${st.bg};color:${st.color}">${st.label}</span>
         </div>`;
     }).join('');
+    // Nomes parecidos não querem dizer a mesma pessoa: "Suzan" casa com "Suzana",
+    // e sem esta saída a Morgana ficaria presa na sugestão.
+    drop.appendChild(novoLeadDropItem(q));
   } else {
     // Nenhum cliente encontrado: oferece criar um lead
     drop.style.display = 'none';
-    noClient.style.display = 'block';
-    if (!$('leadName').value) $('leadName').value = q;
-    noClient.querySelector('button').textContent = '+ Criar lead "' + q + '"';
+    abrirNovoLead(q);
+  }
+}
+
+// Último item da lista de sugestões: "nenhuma dessas, é gente nova"
+function novoLeadDropItem(q) {
+  const item = document.createElement('div');
+  item.className = 'client-drop-item client-drop-new';
+  item.onclick = () => abrirNovoLead($('mName').value.trim(), true);
+
+  const mais = document.createElement('div');
+  mais.className = 'client-drop-plus';
+  mais.textContent = '+';
+
+  const txt = document.createElement('div');
+  txt.className = 'fill';
+  const titulo = document.createElement('div');
+  titulo.className = 'client-drop-name';
+  titulo.textContent = 'Adicionar novo lead';
+  const sub = document.createElement('div');
+  sub.className = 'client-drop-phone';
+  sub.textContent = q ? `Cadastrar "${q}" como cliente novo` : 'Cadastrar um cliente novo';
+  txt.append(titulo, sub);
+
+  item.append(mais, txt);
+  return item;
+}
+
+// Abre o bloco de cadastro de lead já com o nome digitado.
+// `escolhido` = veio de um clique no item da lista; só aí o foco pula para o
+// telefone e o nome é sobrescrito, para não atrapalhar quem ainda está digitando.
+function abrirNovoLead(q, escolhido) {
+  const noClient = $('apptNoClient');
+  const nome = $('leadName');
+  $('apptClientDrop').style.display = 'none';
+  noClient.style.display = 'block';
+  if (q && (escolhido || !nome.value)) nome.value = q;
+  $('leadBoxTitle').textContent = escolhido ? 'Novo lead' : 'Novo lead — não encontrado no CRM';
+  noClient.querySelector('button').textContent = q ? '+ Criar lead "' + q + '"' : '+ Criar lead e vincular ao agendamento';
+  if (escolhido) {
+    const tel = $('leadPhone');
+    if (!tel.value) tel.focus();
   }
 }
 

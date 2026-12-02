@@ -634,6 +634,36 @@
   background: var(--surface-hover);
 }
 
+/* "Adicionar novo lead": fica grudado no fim da lista, visível mesmo rolando */
+.client-drop-new {
+  position: sticky;
+  bottom: -6px;
+  margin-top: 4px;
+  padding-top: 10px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 9px 9px;
+}
+
+.client-drop-new:hover {
+  background: var(--brand-50);
+}
+
+.client-drop-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .client-drop-name {
   font-size: 14px;
   font-weight: 600;
