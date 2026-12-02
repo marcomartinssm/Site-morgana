@@ -588,6 +588,55 @@
   </div>
 </div>
 
+<!-- ═══ MODAL: EDITAR LANÇAMENTO ═══ -->
+<div class="modal-overlay" id="editTxModal" onclick="if(event.target===this)closeModal('editTxModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Editar lançamento</div>
+      <button class="modal-close" onclick="closeModal('editTxModal')" aria-label="Fechar"><span data-icon="x"></span></button>
+    </div>
+
+    <div class="edit-warn" id="etWarn" style="display:none"></div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input class="form-input" id="etDesc" placeholder="Descrição do lançamento"/>
+    </div>
+
+    <div class="form-grid2">
+      <div>
+        <label class="form-label">Valor R$</label>
+        <input class="form-input" type="number" step="0.01" min="0" id="etVal" placeholder="0,00"/>
+      </div>
+      <div>
+        <label class="form-label" id="etDtLabel">Data de competência</label>
+        <input class="form-input" type="date" id="etDt"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Centro de custo</label>
+      <div class="cc-chips" id="etCCChips"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="etFPLabel">Forma de pagamento</label>
+      <div class="fp-chips" id="etFPChips"></div>
+    </div>
+
+    <div class="form-group" id="etQuitGroup" style="display:none">
+      <label class="form-label">Data de quitação</label>
+      <input class="form-input" type="date" id="etQuit"/>
+      <div class="form-hint" id="etQuitHint">Dia em que o dinheiro saiu da conta.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('editTxModal')">Cancelar</button>
+      <button class="btn-save" onclick="saveEditTx()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
 <!-- Scripts (a ordem importa: app.js inicializa tudo) -->
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>

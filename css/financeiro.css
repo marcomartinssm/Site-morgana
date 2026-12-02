@@ -784,6 +784,40 @@
   color: var(--muted);
 }
 
+.tx-edit {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: background .15s, color .15s;
+}
+
+.tx-edit:hover {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.tx-edit .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Aviso de origem no alto do modal de edição */
+.edit-warn {
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  background: var(--warning-bg);
+  border: 1px solid var(--gold-light);
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--warning);
+}
+
 .tx-del {
   width: 32px;
   height: 32px;

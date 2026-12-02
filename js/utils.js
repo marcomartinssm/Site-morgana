@@ -27,6 +27,10 @@ function fmtDateBR(iso) {
   const [y, m, d] = iso.split('-');
   return d + '/' + m + '/' + y;
 }
+// DD/MM/YYYY (ou DD/MM, ou 'hoje') → YYYY-MM-DD, para preencher um <input type="date">
+function dtToKey(dt) {
+  return fmtDateKey(parseDt(dt));
+}
 // DD/MM/YYYY (ou DD/MM, assumindo ANO_BASE) → Date
 function parseDt(dt) {
   if (!dt || dt === 'hoje') return new Date();
