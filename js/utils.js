@@ -110,3 +110,10 @@ function showSyncStatus(text, hideAfterMs) {
   el.style.opacity = '1';
   if (hideAfterMs) setTimeout(() => { el.style.opacity = '0'; }, hideAfterMs);
 }
+
+// Quantas sessões de tratamento a ficha tem. A avaliação de retorno fica no
+// histórico mas não entra na conta, porque é gratuita e acompanha um tratamento
+// que já está em andamento (ver PROCS_SEM_SESSAO em config.js).
+function countSessions(procedimentos) {
+  return (procedimentos || []).filter(p => !PROCS_SEM_SESSAO.includes(p.tipo)).length;
+}

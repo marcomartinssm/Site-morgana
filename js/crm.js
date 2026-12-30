@@ -167,6 +167,12 @@ function clientApptStats(clientId) {
   return s;
 }
 
+// A avaliação de retorno não tem número de sessão, então o campo some do modal.
+function onProcTipoChange() {
+  const retorno = PROCS_SEM_SESSAO.includes($('pmTipo').value);
+  $('pmSessaoGroup').style.display = retorno ? 'none' : '';
+}
+
 function buildClientDetail(c) {
   const st = stageInfo(c.stage);
   const hist = clientApptStats(c.id);
@@ -174,7 +180,7 @@ function buildClientDetail(c) {
   const procHtml = c.procedimentos && c.procedimentos.length
     ? c.procedimentos.map(p => `
         <div class="proc-item">
-          <div class="proc-num">${p.sessao}</div>
+          <div class="proc-num${PROCS_SEM_SESSAO.includes(p.tipo) ? ' proc-num-retorno' : ''}">${PROCS_SEM_SESSAO.includes(p.tipo) ? '&#8635;' : p.sessao}</div>
           <div class="fill">
             <div class="proc-title">${PROC_LABELS[p.tipo]}<span class="proc-region"> · ${p.regiao}</span></div>
             ${p.obs ? `<div class="proc-obs">${p.obs}</div>` : ''}
@@ -309,7 +315,8 @@ function openProcModal(id) {
   procTargetId = id;
   const c = clients.find(x => x.id === id);
   $('pmData').value = fmtDateKey(new Date());
-  $('pmSessao').value = (c.procedimentos ? c.procedimentos.length : 0) + 1;
+  $('pmSessao').value = countSessions(c.procedimentos) + 1;
+  onProcTipoChange();
   openModal('procModal');
 }
 
@@ -323,14 +330,14 @@ function saveProc() {
   const data = dt ? fmtDateBR(dt) : new Date().toLocaleDateString('pt-BR');
   c.procedimentos.unshift({
     tipo,
-    sessao: parseInt($('pmSessao').value) || 1,
+    sessao: PROCS_SEM_SESSAO.includes(tipo) ? null : (parseInt($('pmSessao').value) || 1),
     data,
     regiao: $('pmRegiao').value,
     obs: $('pmObs').value,
   });
-  c.visits = c.procedimentos.length;
+  c.visits = countSessions(c.procedimentos);
   c.last = data;
-  if (!c.procs.includes(tipo)) c.procs.push(tipo);
+  if (!c.procs.includes(tipo) && !PROCS_SEM_SESSAO.includes(tipo)) c.procs.push(tipo);
   sbUpsertCliente(c);
 
   closeModal('procModal');
