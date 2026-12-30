@@ -13,10 +13,11 @@ function postWebhook(url, payload) {
   });
 }
 
-// Locação é o aluguel da máquina para outra profissional, não um atendimento:
-// nenhuma mensagem sai para esses agendamentos. É a mesma regra da view
-// v_confirmacoes_3d, que alimenta a confirmação automática no n8n.
-const isLocacao = appt => appt.svc_key === 'locacao' || /^loca/i.test((appt.svc || '').trim());
+// Locação e depilação a laser são uso da sala por outra profissional, não
+// atendimento da Morgana: nenhuma mensagem sai para esses agendamentos. É a mesma
+// regra da view v_confirmacoes_3d, que alimenta a confirmação automática no n8n.
+const isSemCliente = appt =>
+  PROCS_SEM_CLIENTE.includes(appt.svc_key) || /^(loca|depila)/i.test((appt.svc || '').trim());
 
 // Telefone do cliente vinculado ao agendamento ('' quando não há)
 function apptPhone(appt) {
@@ -27,7 +28,7 @@ function apptPhone(appt) {
 
 // Só envia com webhook configurado, telefone conhecido, fora locação e sem envio anterior
 function canSendPosAtendimento(appt) {
-  return !!N8N_WEBHOOK_URL && !!apptPhone(appt) && !isLocacao(appt) && !appt.posEnviadoEm;
+  return !!N8N_WEBHOOK_URL && !!apptPhone(appt) && !isSemCliente(appt) && !appt.posEnviadoEm;
 }
 
 // Mensagem de pós-atendimento: o n8n recebe na hora e aguarda o atraso antes de enviar
@@ -71,8 +72,8 @@ function sendWppFromAgenda(apptId, dateKey) {
     return;
   }
 
-  if (isLocacao(a)) {
-    alert('Locação não recebe mensagem de confirmação.');
+  if (isSemCliente(a)) {
+    alert('Locação e depilação a laser não recebem mensagem de confirmação.');
     return;
   }
 
