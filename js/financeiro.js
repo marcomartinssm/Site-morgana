@@ -522,7 +522,8 @@ function addTx() {
 }
 
 // Centro de custo da receita de um agendamento: locação ou estética
-const apptCostCenter = appt => (appt.svc_key === 'locacao' || /^loca/i.test(appt.svc || '') ? 'loc' : 'est');
+const apptCostCenter = appt =>
+  (PROCS_SEM_CLIENTE.includes(appt.svc_key) || /^(loca|depila)/i.test(appt.svc || '') ? 'loc' : 'est');
 
 // Receita lançada automaticamente ao concluir um agendamento
 function addApptIncome(appt, dateKey, valor) {

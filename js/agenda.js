@@ -110,8 +110,8 @@ function renderApptRow(a) {
     ? `<span class="appt-client-chip" onclick="openClientFicha(${linked.id})" title="Ver ficha">${icon('arrowUpRight')}${firstName(linked.name)}</span>`
     : '';
   const editBtn = `<button class="appt-btn appt-btn-edit" onclick="editAppt('${a.id}')" title="Editar">${icon('pencil')}</button>`;
-  // Locação não recebe mensagem, então nem mostra o botão de confirmação
-  const wppBtn = isLocacao(a)
+  // Locação e depilação não recebem mensagem, então nem mostram o botão
+  const wppBtn = isSemCliente(a)
     ? ''
     : `<button class="appt-btn appt-btn-wpp" data-wpp="${a.id}" onclick="sendWppFromAgenda('${a.id}','${agendaSelDate}')" title="Enviar confirmação WhatsApp">${icon('send')}</button>`;
   // Concluídos e cancelados só têm o editar: a situação é trocada dentro da edição
@@ -482,7 +482,7 @@ function createLeadFromAppt() {
     local: $('leadLocal').value || LOCAL_PADRAO,
     since: 'Agenda',
     stage: 'novo_lead',
-    procs: proc && proc !== 'locacao' ? [proc] : [],
+    procs: proc && !PROCS_SEM_CLIENTE.includes(proc) ? [proc] : [],
     obs: 'Criado via agenda.',
   });
 

@@ -35,6 +35,7 @@ const PROC_LABELS = {
   tatuagem: 'Remoção de tatuagem',
   microagulhamento: 'Microagulhamento',
   locacao: 'Locação',
+  depilacao: 'Depilação a laser',
 };
 const SVC_SHORT_LABELS = {
   avaliacao: 'Avaliação',
@@ -43,12 +44,18 @@ const SVC_SHORT_LABELS = {
   tatuagem: 'Remoção tatuagem',
   microagulhamento: 'Microagulhamento',
   locacao: 'Locação',
+  depilacao: 'Depilação laser',
 };
 // Procedimentos que contam sessões na ficha do cliente
 const PROCS_COM_SESSAO = ['micropigmentacao', 'tatuagem', 'microagulhamento'];
 // Procedimentos que entram no histórico da ficha mas NÃO somam sessão: a avaliação
 // de retorno é gratuita e acompanha um tratamento que já está em andamento.
 const PROCS_SEM_SESSAO = ['retorno'];
+// Serviços em que quem senta na cadeira NÃO é cliente da Morgana: ela cede a sala
+// e o equipamento para outra profissional. Na locação cobra o uso; na depilação a
+// laser fica com um percentual dos atendimentos. Nos dois casos ela não tem o
+// contato de quem foi atendido, então nenhuma mensagem sai e nada vai para a ficha.
+const PROCS_SEM_CLIENTE = ['locacao', 'depilacao'];
 
 // Locais de atendimento. Além da sala própria, a Morgana atende em parceria em
 // outras cidades: lá a agenda é da parceira, então muitas vezes ela só tem o
