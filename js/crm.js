@@ -47,6 +47,12 @@ function mergeIntoClient(c, fields) {
 }
 
 // Cadastra um cliente, mas antes procura duplicado pelo telefone; devolve o cliente usado (existente ou novo)
+// Marca o local só quando não é a sala própria, para a lista não virar poluição
+function localTag(c) {
+  const l = c.local || LOCAL_PADRAO;
+  return l === LOCAL_PADRAO ? '' : ` <span class="local-tag">${l}</span>`;
+}
+
 function addOrMergeClient(fields) {
   const existing = findClientByPhone(fields.phone);
   const useExisting = existing && confirm(
@@ -113,7 +119,7 @@ function renderCRMList(list = clients) {
       <div class="client-card${selClientId === c.id ? ' active' : ''}" onclick="selClient(${c.id})">
         <div class="avatar ${c.av}">${getIn(c.name)}</div>
         <div class="fill">
-          <div class="client-card-name">${c.name}</div>
+          <div class="client-card-name">${c.name}${localTag(c)}</div>
           <div class="tag-row">${procTags}</div>
         </div>
         <div class="client-card-side">
@@ -198,7 +204,7 @@ function buildClientDetail(c) {
       <div class="dp-top">
         <div class="dp-avatar ${c.av}">${getIn(c.name)}</div>
         <div class="dp-name">${c.name}</div>
-        <div class="dp-since">${c.phone} · desde ${c.since}</div>
+        <div class="dp-since">${c.phone && c.phone !== '—' ? c.phone + ' · ' : ''}desde ${c.since}</div>
         <div class="dp-tags">
           <select class="form-select stage-select" style="background-color:${st.bg};color:${st.color};border-color:${st.color}40" onchange="changeStage(${c.id},this.value)">${stageOpts}</select>
           ${procTags}
@@ -220,6 +226,7 @@ function buildClientDetail(c) {
       <div class="dp-section dp-section-bordered">
         <div class="section-label">informações</div>
         <div class="info-row"><span class="info-label">Telefone</span><span>${c.phone}</span></div>
+        <div class="info-row"><span class="info-label">Local</span><span><select class="info-select" onchange="changeLocal(${c.id},this.value)">${optsLocais(c.local || LOCAL_PADRAO)}</select></span></div>
         <div class="info-row"><span class="info-label">Aniversário</span><span>${c.bday}</span></div>
         <div class="info-row"><span class="info-label">Última sessão</span><span>${c.last}</span></div>
         ${c.obs ? `<div class="info-row info-row-top"><span class="info-label">Obs.</span><span class="info-obs">${c.obs}</span></div>` : ''}
@@ -235,6 +242,15 @@ function buildClientDetail(c) {
         <button class="btn-ghost" onclick="goTo('agenda',document.querySelector('[title=Agenda]'))">${icon('calendar')}<span>Agendar</span></button>
       </div>
     </div>`;
+}
+
+function changeLocal(id, local) {
+  const c = clients.find(x => x.id === id);
+  if (!c || c.local === local) return;
+  c.local = local;
+  sbUpsertCliente(c);
+  renderCRMList();
+  if (crmView === 'kanban') renderKanban();
 }
 
 function changeStage(id, stage) {
@@ -262,7 +278,7 @@ function renderKanban() {
           <span class="kb-count" style="background:${st.bg};color:${st.color}">${cards.length}</span>
         </div>
         ${cards.map(renderKanbanCard).join('')}
-        <button class="kb-add" onclick="openModal('clientModal')">+ Novo</button>
+        <button class="kb-add" onclick="openClientModal()">+ Novo</button>
       </div>`;
   }).join('');
 }
@@ -291,6 +307,11 @@ function selKanban(id) {
 }
 
 // ── Modal: novo cliente ──
+function openClientModal() {
+  $('cnLocal').innerHTML = optsLocais(LOCAIS_ATENDIMENTO[0] || LOCAL_PADRAO);
+  openModal('clientModal');
+}
+
 function saveClient() {
   const name = $('cnName').value.trim();
   if (!name) return;
@@ -299,6 +320,7 @@ function saveClient() {
   addOrMergeClient({
     name,
     phone: $('cnPhone').value || '—',
+    local: $('cnLocal').value || LOCAL_PADRAO,
     bday: $('cnBday').value ? fmtDateBR($('cnBday').value) : '—',
     since: MONTHS[now.getMonth()].slice(0, 3) + ' ' + now.getFullYear(),
     stage: $('cnStage').value,

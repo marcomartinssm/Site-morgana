@@ -61,7 +61,7 @@ function goTo(page, el) {
 // Botão principal da barra superior (muda conforme a página)
 function topAction() {
   if (curPage === 'agenda') openNewApptModal();
-  else if (curPage === 'crm') openModal('clientModal');
+  else if (curPage === 'crm') openClientModal();
   else if (curPage === 'fin') toggleAddForm();
 }
 
@@ -94,6 +94,15 @@ async function loadAllData() {
     if (webhook) {
       N8N_WEBHOOK_URL = webhook;
       save('n8n_webhook_url', webhook);
+    }
+
+    const locais = await sbLoadConfig('locais_atendimento');
+    if (locais) {
+      const lista = locais.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lista.length) {
+        LOCAIS_ATENDIMENTO = lista;
+        save('locais_atendimento', lista);
+      }
     }
 
     const cli = await sbLoadClientes();
