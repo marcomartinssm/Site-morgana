@@ -97,7 +97,9 @@ const CC_DIZIMO = 'diz';
 // com a descrição vale; o que não casar entra em "Outras despesas" (nível fixo).
 // `cc` limita a regra a um centro de custo.
 const DRE_REGRAS = [
-  { grupo: 'Financiamento da máquina', nivel: 'financiamento', cc: 'loc', re: /^(m[áa]quina|seguro|suporte)/ },
+  // "Juros máquina" é o juro do boleto da máquina, então acompanha o financiamento
+  // em vez de cair em custos fixos como "Outras despesas".
+  { grupo: 'Financiamento da máquina', nivel: 'financiamento', cc: 'loc', re: /^(m[áa]quina|juros\s+m[áa]quina|seguro|suporte)/ },
   { grupo: 'Comissões',                nivel: 'variavel',      re: /^comiss/ },
   { grupo: 'Materiais e insumos',      nivel: 'variavel',      re: /^(material|materiais|produto|agulha|luva|lixo|espelho|m[áa]scara)/ },
   { grupo: 'Sala e estrutura',         nivel: 'fixo',          re: /^(aluguel|ring)/ },
