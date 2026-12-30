@@ -56,6 +56,9 @@ const PROCS_SEM_SESSAO = ['retorno'];
 // laser fica com um percentual dos atendimentos. Nos dois casos ela não tem o
 // contato de quem foi atendido, então nenhuma mensagem sai e nada vai para a ficha.
 const PROCS_SEM_CLIENTE = ['locacao', 'depilacao'];
+// ...mas no financeiro só a locação vai para o centro "Locação", que é da máquina.
+// A depilação a laser é sala cedida e entra em estética (decisão da Morgana).
+const PROCS_CENTRO_LOCACAO = ['locacao'];
 
 // Locais de atendimento. Além da sala própria, a Morgana atende em parceria em
 // outras cidades: lá a agenda é da parceira, então muitas vezes ela só tem o
