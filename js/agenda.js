@@ -424,6 +424,7 @@ function abrirNovoLead(q, escolhido) {
   const nome = $('leadName');
   $('apptClientDrop').style.display = 'none';
   noClient.style.display = 'block';
+  $('leadLocal').innerHTML = optsLocais(LOCAIS_ATENDIMENTO[0] || LOCAL_PADRAO);
   if (q && (escolhido || !nome.value)) nome.value = q;
   $('leadBoxTitle').textContent = escolhido ? 'Novo lead' : 'Novo lead — não encontrado no CRM';
   noClient.querySelector('button').textContent = q ? '+ Criar lead "' + q + '"' : '+ Criar lead e vincular ao agendamento';
@@ -464,21 +465,21 @@ function clearApptClient() {
 function createLeadFromAppt() {
   const nameInput = $('leadName'), phoneInput = $('leadPhone');
   const nome = nameInput.value.trim();
+  // Telefone é opcional: nos atendimentos em parceria a agenda é da parceira e a
+  // Morgana costuma ter só o primeiro nome da cliente, sem contato nenhum.
   const tel = phoneInput.value.trim();
-  for (const [input, value] of [[nameInput, nome], [phoneInput, tel]]) {
-    if (!value) {
-      input.style.borderColor = '#b85050';
-      input.focus();
-      return;
-    }
+  if (!nome) {
+    nameInput.style.borderColor = '#b85050';
+    nameInput.focus();
+    return;
   }
   nameInput.style.borderColor = '';
-  phoneInput.style.borderColor = '';
 
   const proc = $('mSvc').value;
   const cliente = addOrMergeClient({
     name: nome,
-    phone: tel,
+    phone: tel || '—',
+    local: $('leadLocal').value || LOCAL_PADRAO,
     since: 'Agenda',
     stage: 'novo_lead',
     procs: proc && proc !== 'locacao' ? [proc] : [],

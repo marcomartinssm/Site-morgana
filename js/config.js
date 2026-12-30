@@ -50,6 +50,12 @@ const PROCS_COM_SESSAO = ['micropigmentacao', 'tatuagem', 'microagulhamento'];
 // de retorno é gratuita e acompanha um tratamento que já está em andamento.
 const PROCS_SEM_SESSAO = ['retorno'];
 
+// Locais de atendimento. Além da sala própria, a Morgana atende em parceria em
+// outras cidades: lá a agenda é da parceira, então muitas vezes ela só tem o
+// primeiro nome da cliente e nenhum contato. A lista é editável em Ajustes.
+const LOCAIS_PADRAO = ['Sala própria', 'Turvo', 'Sombrio', 'Jacinto', 'Criciúma'];
+const LOCAL_PADRAO = 'Sala própria';
+
 // Mensagem de pós-atendimento (WhatsApp) enviada ao concluir um atendimento.
 // O envio sai pelo n8n, que espera POS_ATENDIMENTO_DELAY_MIN antes de mandar.
 const POS_ATENDIMENTO_DELAY_MIN = 5;
