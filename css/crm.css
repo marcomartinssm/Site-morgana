@@ -513,6 +513,14 @@
   font-weight: 700;
 }
 
+/* Avaliação de retorno: não tem número de sessão, mostra o símbolo de volta */
+.proc-num-retorno {
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .proc-title {
   font-size: 13px;
   font-weight: 600;

@@ -30,6 +30,7 @@ const STAGES = [
 // Procedimentos: nome completo (CRM) e rótulo curto (gravado no agendamento)
 const PROC_LABELS = {
   avaliacao: 'Avaliação',
+  retorno: 'Avaliação de retorno',
   micropigmentacao: 'Remoção de micropigmentação',
   tatuagem: 'Remoção de tatuagem',
   microagulhamento: 'Microagulhamento',
@@ -37,6 +38,7 @@ const PROC_LABELS = {
 };
 const SVC_SHORT_LABELS = {
   avaliacao: 'Avaliação',
+  retorno: 'Av. de retorno',
   micropigmentacao: 'Remoção micropig.',
   tatuagem: 'Remoção tatuagem',
   microagulhamento: 'Microagulhamento',
@@ -44,6 +46,9 @@ const SVC_SHORT_LABELS = {
 };
 // Procedimentos que contam sessões na ficha do cliente
 const PROCS_COM_SESSAO = ['micropigmentacao', 'tatuagem', 'microagulhamento'];
+// Procedimentos que entram no histórico da ficha mas NÃO somam sessão: a avaliação
+// de retorno é gratuita e acompanha um tratamento que já está em andamento.
+const PROCS_SEM_SESSAO = ['retorno'];
 
 // Mensagem de pós-atendimento (WhatsApp) enviada ao concluir um atendimento.
 // O envio sai pelo n8n, que espera POS_ATENDIMENTO_DELAY_MIN antes de mandar.

@@ -496,10 +496,16 @@ function registerApptOnClient(c, svcKey, dateKey, obs) {
     if (!c.procedimentos) c.procedimentos = [];
     const sessao = c.procedimentos.filter(p => p.tipo === svcKey).length + 1;
     c.procedimentos.unshift({ tipo: svcKey, sessao, data: fmtDateBR(dateKey), regiao: '', obs: obs || 'Agendado' });
-    c.visits = c.procedimentos.length;
+    c.visits = countSessions(c.procedimentos);
     c.last = fmtDateBR(dateKey);
     if (!c.procs.includes(svcKey)) c.procs.push(svcKey);
     if (c.stage === 'novo_lead' || c.stage === 'nutricao') c.stage = 'cliente_ativo';
+  } else if (PROCS_SEM_SESSAO.includes(svcKey)) {
+    // Avaliação de retorno: entra no histórico da ficha, mas sem número de sessão
+    // e sem mexer no estágio — quem volta para um retorno já é cliente ativo.
+    if (!c.procedimentos) c.procedimentos = [];
+    c.procedimentos.unshift({ tipo: svcKey, sessao: null, data: fmtDateBR(dateKey), regiao: '', obs: obs || 'Agendado' });
+    c.last = fmtDateBR(dateKey);
   } else if (svcKey === 'avaliacao') {
     c.last = fmtDateBR(dateKey);
     if (c.stage === 'novo_lead') c.stage = 'nutricao';

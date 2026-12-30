@@ -446,6 +446,7 @@
       <label class="form-label">Procedimento</label>
       <select class="form-select" id="mSvc">
         <option value="avaliacao">Avaliação</option>
+        <option value="retorno">Avaliação de retorno</option>
         <option value="micropigmentacao">Remoção de micropigmentação</option>
         <option value="tatuagem">Remoção de tatuagem</option>
         <option value="microagulhamento">Microagulhamento</option>
@@ -537,8 +538,9 @@
     </div>
     <div class="form-group">
       <label class="form-label">Tipo</label>
-      <select class="form-select" id="pmTipo">
+      <select class="form-select" id="pmTipo" onchange="onProcTipoChange()">
         <option value="avaliacao">Avaliação</option>
+        <option value="retorno">Avaliação de retorno</option>
         <option value="micropigmentacao">Remoção de micropigmentação</option>
         <option value="tatuagem">Remoção de tatuagem</option>
         <option value="microagulhamento">Microagulhamento</option>
@@ -546,7 +548,7 @@
       </select>
     </div>
     <div class="form-grid2">
-      <div class="form-group"><label class="form-label">Sessão nº</label><input class="form-input" type="number" id="pmSessao" min="1" value="1"/></div>
+      <div class="form-group" id="pmSessaoGroup"><label class="form-label">Sessão nº</label><input class="form-input" type="number" id="pmSessao" min="1" value="1"/></div>
       <div class="form-group"><label class="form-label">Data</label><input class="form-input" type="date" id="pmData"/></div>
     </div>
     <div class="form-group"><label class="form-label">Região / local</label><input class="form-input" id="pmRegiao" placeholder="Ex: sobrancelha esquerda, antebraço..."/></div>
