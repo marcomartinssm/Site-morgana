@@ -128,15 +128,12 @@
 
 /* ── Lista de clientes ── */
 .crm-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 20px;
-  align-items: start;
+  display: block;
 }
 
+/* A ficha só aparece em tela cheia, quando um card é aberto */
 #detailPanel {
-  position: sticky;
-  top: 0;
+  display: none;
 }
 
 .client-list {
@@ -276,36 +273,49 @@
 }
 
 /* ── Ficha do cliente ── */
-.no-sel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 56px 24px;
-  text-align: center;
-  color: var(--muted);
-  background: rgba(255, 255, 255, .6);
-  border: 1.5px dashed var(--line-strong);
-  border-radius: var(--radius-lg);
+/* ── Ficha em tela cheia ──
+   Clicar no card abre só a ficha: a busca, a lista e o funil desaparecem até o voltar. */
+.crm-ficha .crm-toolbar,
+.crm-ficha .client-list,
+.crm-ficha #crmKanbanView {
+  display: none !important;
 }
 
-.no-sel-icon {
-  width: 56px;
-  height: 56px;
-  margin-bottom: 14px;
-  border-radius: 16px;
+.crm-ficha #crmListView {
+  display: block !important;
+}
+
+.crm-ficha #detailPanel {
+  display: block;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.dp-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dp-back:hover {
   background: var(--brand-50);
   color: var(--brand-500);
 }
 
-.no-sel-icon .icon {
-  width: 26px;
-  height: 26px;
-}
-
-.no-sel-text {
-  font-size: 14px;
-  line-height: 1.5;
+.dp-back .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .detail-panel {
@@ -559,18 +569,6 @@
 
 .dp-actions button {
   flex: 1;
-}
-
-/* Ficha aberta como modal (celular) */
-.modal-detail {
-  max-height: 88vh;
-  padding: 0;
-}
-
-.modal-detail .detail-panel {
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 /* ── Kanban ── */

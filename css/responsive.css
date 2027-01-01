@@ -37,10 +37,6 @@
     grid-template-columns: 300px minmax(0, 1fr);
   }
 
-  .crm-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-
   .fin-grid {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
@@ -281,14 +277,6 @@
     display: none;
   }
 
-  .crm-layout {
-    grid-template-columns: 1fr;
-  }
-
-  #detailPanel {
-    display: none;
-  }
-
   .client-card {
     padding: 12px 14px;
   }
@@ -427,14 +415,6 @@
     margin: -8px auto 14px;
     border-radius: 999px;
     background: var(--line-strong);
-  }
-
-  .modal-detail {
-    padding: 0;
-  }
-
-  .modal-detail::before {
-    margin: 10px auto 0;
   }
 
   @keyframes sheetIn {

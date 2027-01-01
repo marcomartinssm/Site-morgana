@@ -7,6 +7,8 @@ let crmView = 'list';          // 'list' | 'kanban'
 let stageFilt = 'all';
 let selClientId = null;
 let procTargetId = null;       // cliente que recebe o procedimento no modal
+let fichaAberta = false;       // ficha ocupando a tela inteira
+let viewAntesDaFicha = null;   // 'list' | 'kanban' — para onde o voltar leva
 
 // ── Criação ──
 function newClient(fields) {
@@ -116,7 +118,7 @@ function renderCRMList(list = clients) {
     const st = stageInfo(c.stage);
     const procTags = c.procs.map(p => `<span class="proc-tag proc-tag-grey">${PROC_LABELS[p]}</span>`).join('');
     return `
-      <div class="client-card${selClientId === c.id ? ' active' : ''}" onclick="selClient(${c.id})">
+      <div class="client-card${selClientId === c.id ? ' active' : ''}" data-client-id="${c.id}" onclick="selClient(${c.id})">
         <div class="avatar ${c.av}">${getIn(c.name)}</div>
         <div class="fill">
           <div class="client-card-name">${c.name}${localTag(c)}</div>
@@ -130,36 +132,54 @@ function renderCRMList(list = clients) {
   }).join('');
 }
 
-// Seleciona um cliente: painel lateral no desktop, modal no celular
+// Clicar no card abre a ficha ocupando a tela: a lista e o funil somem até o voltar
 function selClient(id) {
-  selClientId = id;
   const c = clients.find(x => x.id === id);
-  renderCRMList();
-  const html = buildClientDetail(c);
-
-  if (window.innerWidth <= 768) {
-    let modal = $('clientDetailModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'clientDetailModal';
-      modal.className = 'modal-overlay';
-      modal.style.cssText = 'display:flex;z-index:250';
-      modal.innerHTML = '<div class="modal modal-detail"><div id="clientDetailInner"></div></div>';
-      modal.addEventListener('click', e => {
-        if (e.target === modal) {
-          modal.style.display = 'none';
-          selClientId = null;
-        }
-      });
-      document.body.appendChild(modal);
-    }
-    $('clientDetailInner').innerHTML = html;
-    modal.style.display = 'flex';
-  } else {
-    $('detailPanel').innerHTML = html;
-    $('detailPanel').style.display = '';
+  if (!c) return;
+  selClientId = id;
+  if (!fichaAberta) {
+    viewAntesDaFicha = crmView;
+    fichaAberta = true;
   }
+  renderCRMList();
+  $('detailPanel').innerHTML = buildClientDetail(c);
+  $('page-crm').classList.add('crm-ficha');
+  const cont = document.querySelector('.content');
+  if (cont) cont.scrollTop = 0;
 }
+
+// Volta para a tela de onde a ficha foi aberta (lista ou funil)
+function fecharFicha() {
+  if (!fichaAberta) return;
+  const voltarPara = viewAntesDaFicha || 'list';
+  const alvo = selClientId;
+  fichaAberta = false;
+  viewAntesDaFicha = null;
+  selClientId = null;
+  $('page-crm').classList.remove('crm-ficha');
+  $('detailPanel').innerHTML = '';
+  setCRMView(voltarPara, $(voltarPara === 'kanban' ? 'vtKanban' : 'vtList'));
+  // deixa o card de onde veio visível, para não perder o lugar na lista
+  const card = document.querySelector(`[data-client-id="${alvo}"]`);
+  if (card) card.scrollIntoView({ block: 'center' });
+}
+
+// Sair da aba Clientes fecha a ficha, para não voltar nela depois
+function resetFichaCRM() {
+  if (!fichaAberta) return;
+  fichaAberta = false;
+  viewAntesDaFicha = null;
+  selClientId = null;
+  $('page-crm').classList.remove('crm-ficha');
+  $('detailPanel').innerHTML = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !fichaAberta) return;
+  // um modal aberto em cima da ficha tem prioridade
+  if (document.querySelector('.modal-overlay.open')) return;
+  fecharFicha();
+});
 
 // Histórico do cliente na agenda, para comparar com as sessões registradas na ficha
 function clientApptStats(clientId) {
@@ -201,6 +221,7 @@ function buildClientDetail(c) {
 
   return `
     <div class="detail-panel">
+      <button class="dp-back" onclick="fecharFicha()">${icon('chevronLeft')}<span>${viewAntesDaFicha === 'kanban' ? 'Voltar ao funil' : 'Voltar para a lista'}</span></button>
       <div class="dp-top">
         <div class="dp-avatar ${c.av}">${getIn(c.name)}</div>
         <div class="dp-name">${c.name}</div>
@@ -289,7 +310,7 @@ function renderKanbanCard(c) {
     <button class="kb-move" style="background:${s.bg};color:${s.color};border:0.5px solid ${s.color}40"
             onclick="event.stopPropagation();changeStage(${c.id},'${s.id}')">→ ${s.label}</button>`).join('');
   return `
-    <div class="kb-card" onclick="selKanban(${c.id})">
+    <div class="kb-card" data-client-id="${c.id}" onclick="selKanban(${c.id})">
       <div class="kb-card-head">
         <div class="avatar avatar-sm ${c.av}">${getIn(c.name)}</div>
         <div class="kb-card-name">${c.name}</div>
@@ -301,9 +322,7 @@ function renderKanbanCard(c) {
 }
 
 function selKanban(id) {
-  selClientId = id;
-  setCRMView('list', $('vtList'));
-  setTimeout(() => selClient(id), 50);
+  selClient(id);
 }
 
 // ── Modal: novo cliente ──

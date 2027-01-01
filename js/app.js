@@ -45,6 +45,7 @@ function goTo(page, el) {
   $('topBtn2').hidden = page !== 'fin';
   curPage = page;
 
+  if (typeof resetFichaCRM === 'function') resetFichaCRM();
   if (page === 'agenda') renderAgenda();
   if (page === 'crm') refreshCRM();
   if (page === 'fin') {
