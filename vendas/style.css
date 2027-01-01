@@ -384,6 +384,42 @@ section { padding: clamp(64px, 9vw, 120px) 0; }
 .dark .fact b { color: #fff; }
 .fact p { font-size: 14.5px; }
 
+/* ── Pós-imediato ── */
+.pos-par {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.pos-shot img {
+  width: 100%;
+  /* sem isto o atributo height="1000" do <img> vence o aspect-ratio */
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: clamp(14px, 2vw, 20px);
+}
+
+.pos-shot figcaption {
+  margin-top: 10px;
+  font-family: var(--texto);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-align: center;
+  color: var(--plum-700);
+}
+
+.pos-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  gap: clamp(20px, 3vw, 34px);
+  max-width: 940px;
+  margin: clamp(36px, 5vw, 54px) auto 0;
+}
+
 /* ── Serviços ── */
 .svc-grid {
   display: grid;
