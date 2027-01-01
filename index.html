@@ -55,6 +55,9 @@
       <span class="nav-icon" data-icon="gauge"></span><span class="nav-label">Painel</span>
     </button>
     <div class="nav-spacer"></div>
+    <button type="button" class="nav-item nav-tema" id="navTema" onclick="alternarTema()">
+      <span class="nav-icon" id="navTemaIcone"></span><span class="nav-label" id="navTemaLabel">Tema</span>
+    </button>
     <button type="button" class="nav-item" onclick="goTo('config',this)" title="Configurações">
       <span class="nav-icon" data-icon="settings"></span><span class="nav-label">Ajustes</span>
     </button>
@@ -416,7 +419,7 @@
               <button class="tema-op" data-tema="claro" onclick="setTema('claro')">Claro</button>
               <button class="tema-op" data-tema="escuro" onclick="setTema('escuro')">Escuro</button>
             </div>
-            <div class="form-hint">No automático, o sistema segue o tema do celular ou do computador.</div>
+            <div class="form-hint">No automático acompanha o tema do celular ou do computador. Claro e Escuro ficam fixos, independentemente do aparelho. Dá para trocar a qualquer momento pelo menu lateral ou pelo botão ao lado do título.</div>
           </div>
         </div>
 

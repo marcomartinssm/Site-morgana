@@ -40,10 +40,22 @@ function aplicarTema() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', COR_BARRA[ativo]);
 
+  // Dois caminhos para a mesma troca: o atalho da barra superior e o item do
+  // menu lateral, que no computador mostra por escrito para onde vai.
+  const vaiParaClaro = ativo === 'escuro';
+  const proximo = vaiParaClaro ? 'Tema claro' : 'Tema escuro';
+
   const btn = $('temaBtn');
   if (btn) {
-    btn.innerHTML = icon(ativo === 'escuro' ? 'sun' : 'moon');
-    btn.title = ativo === 'escuro' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro';
+    btn.innerHTML = icon(vaiParaClaro ? 'sun' : 'moon');
+    btn.title = 'Mudar para o ' + proximo.toLowerCase();
+  }
+
+  const nav = $('navTema');
+  if (nav) {
+    $('navTemaIcone').innerHTML = icon(vaiParaClaro ? 'sun' : 'moon');
+    $('navTemaLabel').textContent = proximo;
+    nav.title = 'Mudar para o ' + proximo.toLowerCase();
   }
 
   const escolha = temaEscolhido();
