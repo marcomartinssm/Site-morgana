@@ -438,3 +438,11 @@
     font-size: 12px;
   }
 }
+
+/* No celular o menu vira barra inferior com as cinco páginas: o tema fica
+   no atalho da barra superior, para não espremer os nomes. */
+@media (max-width: 768px) {
+  .nav-tema {
+    display: none;
+  }
+}
