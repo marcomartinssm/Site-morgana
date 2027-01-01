@@ -131,6 +131,15 @@ async function loadAllData() {
   if (curPage === 'painel') renderPainel();
 }
 
+// Redesenha a tela em uso. Os gráficos e as etiquetas são montados pelo JS
+// com as cores do tema, então precisam ser refeitos quando ele muda.
+function redesenharTelas() {
+  if (curPage === 'agenda') renderAgenda();
+  else if (curPage === 'crm') refreshCRM();
+  else if (curPage === 'fin') renderFinanceiro();
+  else if (curPage === 'painel') renderPainel();
+}
+
 // Atualiza agenda e CRM periodicamente para pegar mudanças de outros dispositivos
 function startPolling() {
   setInterval(async () => {
@@ -161,6 +170,7 @@ function closeClientDropOnOutsideClick(e) {
 // ── Inicialização ──
 function init() {
   hydrateIcons();
+  initTema();
   renderYearBars();
   initPeriod();
   initPainel();

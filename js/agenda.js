@@ -479,7 +479,7 @@ function createLeadFromAppt() {
   // Morgana costuma ter só o primeiro nome da cliente, sem contato nenhum.
   const tel = phoneInput.value.trim();
   if (!nome) {
-    nameInput.style.borderColor = '#b85050';
+    nameInput.style.borderColor = 'var(--danger)';
     nameInput.focus();
     return;
   }

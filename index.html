@@ -10,6 +10,16 @@
   <meta name="theme-color" content="#ffffff"/>
   <title>Morgana Pires Laser Removal</title>
 
+  <script>
+    // Roda antes do CSS pintar a tela, senão o claro aparece por um instante
+    (function () {
+      var escolha = localStorage.getItem('mp_tema') || 'auto';
+      var escuro = escolha === 'escuro' ||
+        (escolha === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (escuro) document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -60,6 +70,7 @@
       </div>
       <div class="topbar-right">
         <span class="sync-status" id="syncStatus"></span>
+        <button class="btn-icon" id="temaBtn" onclick="alternarTema()" title="Alternar tema" aria-label="Alternar tema"></button>
         <button class="btn-ghost" id="topBtn2" onclick="topAction2()" hidden><span data-icon="settings"></span><span>Configurar</span></button>
         <button class="btn-primary" id="topBtn" onclick="topAction()"><span data-icon="plus"></span><span>Novo agendamento</span></button>
       </div>
@@ -397,6 +408,19 @@
         </div>
 
         <div class="card card-narrow">
+          <div class="card-title">Aparência</div>
+          <div class="form-group">
+            <label class="form-label">Tema</label>
+            <div class="tema-opcoes" id="temaOpcoes">
+              <button class="tema-op" data-tema="auto" onclick="setTema('auto')">Automático</button>
+              <button class="tema-op" data-tema="claro" onclick="setTema('claro')">Claro</button>
+              <button class="tema-op" data-tema="escuro" onclick="setTema('escuro')">Escuro</button>
+            </div>
+            <div class="form-hint">No automático, o sistema segue o tema do celular ou do computador.</div>
+          </div>
+        </div>
+
+        <div class="card card-narrow">
           <div class="card-title">Sobre</div>
           <div class="about-text">
             <div><strong>Versão:</strong> 1.0.0</div>
@@ -699,6 +723,7 @@
 <script src="js/painel.js"></script>
 <script src="js/whatsapp.js"></script>
 <script src="js/configuracoes.js"></script>
+<script src="js/tema.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

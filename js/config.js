@@ -27,11 +27,13 @@ const WDAYS_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta',
 
 // Estágios do funil do CRM
 const STAGES = [
-  { id: 'novo_lead',          label: 'Novo lead',     color: '#7c9cbf', bg: '#edf2f8' },
-  { id: 'nutricao',           label: 'Nutrição',      color: '#c9a035', bg: '#fdf4e3' },
-  { id: 'cliente_ativo',      label: 'Cliente ativo', color: '#4a9068', bg: '#eaf5ee' },
-  { id: 'cliente_finalizado', label: 'Finalizado',    color: '#6b4fa0', bg: '#f0eafe' },
-  { id: 'descartado',         label: 'Descartado',    color: '#999',    bg: '#f5f5f5' },
+  // bgDark/colorDark: os mesmos estágios no tema noturno, porque a pílula é
+  // desenhada pelo JS e não herda as cores do CSS.
+  { id: 'novo_lead',          label: 'Novo lead',     color: '#7c9cbf', bg: '#edf2f8', colorDark: '#9cc0e6', bgDark: '#1e2835' },
+  { id: 'nutricao',           label: 'Nutrição',      color: '#c9a035', bg: '#fdf4e3', colorDark: '#dcb45c', bgDark: '#332a15' },
+  { id: 'cliente_ativo',      label: 'Cliente ativo', color: '#4a9068', bg: '#eaf5ee', colorDark: '#73c295', bgDark: '#1b3127' },
+  { id: 'cliente_finalizado', label: 'Finalizado',    color: '#6b4fa0', bg: '#f0eafe', colorDark: '#b398e0', bgDark: '#282040' },
+  { id: 'descartado',         label: 'Descartado',    color: '#999',    bg: '#f5f5f5', colorDark: '#9b94a6', bgDark: '#272430' },
 ];
 
 // Procedimentos: nome completo (CRM) e rótulo curto (gravado no agendamento)

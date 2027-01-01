@@ -308,7 +308,7 @@ function setPeriod(p, el) {
   $('kI').textContent = 'R$ ' + fmtMoney(c.i);
   $('kE').textContent = 'R$ ' + fmtMoney(c.e);
   $('kP').textContent = (lucro >= 0 ? '+R$ ' : '-R$ ') + fmtMoney(Math.abs(lucro));
-  $('kP').style.color = lucro >= 0 ? '#2e7d4f' : '#b85050';
+  $('kP').style.color = lucro >= 0 ? 'var(--success)' : 'var(--danger)';
   const saldo = getSaldoCaixa(p);
   const saldoProjetado = getSaldoCaixa(p, true);
   $('kT').textContent = 'R$ ' + fmtMoney(saldo);

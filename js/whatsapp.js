@@ -114,7 +114,7 @@ function sendWppFromAgenda(apptId, dateKey) {
       const btn = document.querySelector(`[data-wpp="${apptId}"]`);
       if (btn) {
         btn.innerHTML = icon('check');
-        btn.style.color = '#2f7d53';
+        btn.style.color = 'var(--success)';
         setTimeout(() => { btn.innerHTML = icon('send'); btn.style.color = ''; }, 2000);
       }
     })

@@ -313,8 +313,8 @@ function pnRenderGeral(p) {
   const serie = fn => PERIOD_ORDER.map(k => fn(pnEscada(k)));
   const grafico = pnCard('Evolução do ano', pnLineChart(labels, [
     { nome: 'Receita', cor: 'var(--brand-500)', pontos: serie(x => x.receita) },
-    { nome: 'Resultado da empresa', cor: '#2f7d53', pontos: serie(x => x.empresa) },
-    { nome: 'Retiradas', cor: '#c0463f', pontos: serie(x => x.retiradas) },
+    { nome: 'Resultado da empresa', cor: 'var(--success)', pontos: serie(x => x.empresa) },
+    { nome: 'Retiradas', cor: 'var(--danger)', pontos: serie(x => x.retiradas) },
   ]));
 
   const alerta = e.empresa > 0 && payout > 80
