@@ -25,7 +25,7 @@ function pnAppts(p) {
   const out = [];
   Object.keys(apptsByDate).forEach(key => {
     const d = pnDateOf(key);
-    if (d.getFullYear() !== ANO_BASE) return;
+    if (d.getFullYear() !== anoSel) return;
     if (m >= 0 && d.getMonth() !== m) return;
     apptsByDate[key].forEach(a => out.push(Object.assign({}, a, { dateKey: key, date: d })));
   });
@@ -150,15 +150,17 @@ function pnClientesStats(p) {
   // Os 182 cadastros trazidos de uma importação única entraram todos no mesmo dia;
   // contá-los como captação do mês inflaria o indicador.
   const importado = c => c.since === 'Importado';
+  // Quem aluga a máquina não é cliente da clínica: fica fora do funil e da carteira.
+  const carteira = clients.filter(c => !isLocataria(c));
   let novos = 0, aniversariantes = 0, comFone = 0, comBday = 0, importados = 0;
-  clients.forEach(c => {
+  carteira.forEach(c => {
     porEstagio[c.stage] = (porEstagio[c.stage] || 0) + 1;
     if (c.phone) comFone++;
     if (/^\d{2}\/\d{2}/.test(c.bday || '')) comBday++;
     if (importado(c)) importados++;
     if (c.createdAt && !importado(c)) {
       const d = new Date(c.createdAt);
-      if (d.getFullYear() === ANO_BASE && (m < 0 || d.getMonth() === m)) novos++;
+      if (d.getFullYear() === anoSel && (m < 0 || d.getMonth() === m)) novos++;
     }
     const bm = parseInt((c.bday || '').split('/')[1], 10);
     if (bm && m >= 0 && bm === m + 1) aniversariantes++;
@@ -175,7 +177,7 @@ function pnClientesStats(p) {
   // "Primeira vez" só vale quando o cadastro também nasceu no período: o vínculo entre
   // agendamento e cliente começou em setembro/2026, então um atendimento antigo da mesma
   // pessoa pode existir sem estar ligado a ela.
-  const inicioPeriodo = m >= 0 ? new Date(ANO_BASE, m, 1) : new Date(ANO_BASE, 0, 1);
+  const inicioPeriodo = m >= 0 ? new Date(anoSel, m, 1) : new Date(anoSel, 0, 1);
   let primeiraVez = 0;
   ids.forEach(id => {
     const h = hist[id];
@@ -193,7 +195,7 @@ function pnClientesStats(p) {
   // Reativação: cliente ativo parado há muito tempo. Quem não tem nenhum atendimento
   // ligado ao cadastro fica de fora da lista (o vínculo só existe desde setembro/2026)
   // e aparece apenas como contagem.
-  const ativos = clients.filter(c => c.stage === 'cliente_ativo');
+  const ativos = carteira.filter(c => c.stage === 'cliente_ativo');
   const reativar = ativos
     .map(c => {
       const h = hist[c.id];
@@ -209,7 +211,7 @@ function pnClientesStats(p) {
   return {
     porEstagio, novos, aniversariantes, comFone, comBday, importados, atendidos: ids.length, primeiraVez,
     recorrentes: ids.length - primeiraVez, receita, atendimentos, top, reativar, semRegistro,
-    base: clients.length,
+    base: carteira.length, locatarias: clients.length - carteira.length,
   };
 }
 
@@ -311,8 +313,8 @@ function pnRenderGeral(p) {
   const serie = fn => PERIOD_ORDER.map(k => fn(pnEscada(k)));
   const grafico = pnCard('Evolução do ano', pnLineChart(labels, [
     { nome: 'Receita', cor: 'var(--brand-500)', pontos: serie(x => x.receita) },
-    { nome: 'Resultado da empresa', cor: '#2f7d53', pontos: serie(x => x.empresa) },
-    { nome: 'Retiradas', cor: '#c0463f', pontos: serie(x => x.retiradas) },
+    { nome: 'Resultado da empresa', cor: 'var(--success)', pontos: serie(x => x.empresa) },
+    { nome: 'Retiradas', cor: 'var(--danger)', pontos: serie(x => x.retiradas) },
   ]));
 
   const alerta = e.empresa > 0 && payout > 80
@@ -423,7 +425,7 @@ function pnRenderClientes(p) {
   const ticketCliente = c.atendidos ? c.receita / c.atendidos : 0;
 
   const kpis = `<div class="pn-kpis">
-    ${pnKpi('Base de clientes', c.base, c.porEstagio.cliente_ativo + ' ativos · ' + c.importados + ' vieram de importação')}
+    ${pnKpi('Base de clientes', c.base, c.porEstagio.cliente_ativo + ' ativos · ' + c.locatarias + ' locatárias fora da conta')}
     ${pnKpi('Atendidos no período', c.atendidos, c.primeiraVez + ' no primeiro atendimento · ' + c.recorrentes + ' da base')}
     ${pnKpi('Receita por cliente', brl(ticketCliente), freq.toFixed(1).replace('.', ',') + ' atendimentos por cliente')}
     ${pnKpi('Para reativar', c.reativar.length, 'ativos parados há ' + DIAS_PARA_REATIVAR + '+ dias', c.reativar.length ? 'warn' : '')}
@@ -496,8 +498,8 @@ function pnRenderDados(p) {
   `);
 
   const nota = `<div class="pn-note">
-    <b>O que já é confiável:</b> o financeiro desde janeiro de ${ANO_BASE} (lançamento a lançamento) e a agenda desde
-    setembro de ${ANO_BASE}, quando os atendimentos passaram a ser concluídos e vinculados ao cliente.
+    <b>O que já é confiável:</b> o financeiro desde janeiro de ${anoSel} (lançamento a lançamento) e a agenda desde
+    setembro de ${anoSel}, quando os atendimentos passaram a ser concluídos e vinculados ao cliente.
     Antes disso os agendamentos vieram de importação, sem cliente nem procedimento,
     e por isso as métricas de cliente e de ticket só fecham a partir de setembro.
   </div>`;
@@ -540,9 +542,7 @@ function setPainelSection(s, el) {
 
 // Abre no mês atual (ou no anual, se o ano corrente não for o ano-base)
 function initPainel() {
-  const hoje = new Date();
-  pnPeriod = hoje.getFullYear() === ANO_BASE ? PERIOD_ORDER[hoje.getMonth()] : 'ano';
-  const tabs = document.querySelectorAll('#pnTabs .ptab');
-  const idx = pnPeriod === 'ano' ? tabs.length - 1 : PERIOD_ORDER.indexOf(pnPeriod);
-  tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+  pnPeriod = periodoDeAbertura();
+  document.querySelectorAll('#pnTabs .ptab').forEach(t =>
+    t.classList.toggle('active', t.dataset.p === pnPeriod));
 }

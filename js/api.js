@@ -43,6 +43,9 @@ const clienteFromRow = r => ({
   stage: r.stage || 'novo_lead', visits: r.visits || 0, spent: r.spent || 0, last: r.last || '—',
   procs: r.procs || [], obs: r.obs || '', procedimentos: r.procedimentos || [], av: r.av || 'av-rose',
   local: r.local || LOCAL_PADRAO,
+  tipo: r.tipo || TIPO_PADRAO,       // cliente da clínica ou locatária da máquina
+  midia: r.midia || '',              // mídia de origem do lead (opcional)
+  metodo: r.metodo || '',            // método de interesse, quando é remoção
   createdAt: r.created_at || null,   // data do cadastro; usada no painel de métricas
 });
 const clienteToRow = c => ({
@@ -50,11 +53,13 @@ const clienteToRow = c => ({
   stage: c.stage, visits: c.visits, spent: c.spent, last: c.last,
   procs: c.procs, obs: c.obs, procedimentos: c.procedimentos || [], av: c.av,
   local: c.local || LOCAL_PADRAO,
+  tipo: c.tipo || TIPO_PADRAO, midia: c.midia || null, metodo: c.metodo || null,
 });
 
 const apptFromRow = r => ({
   id: r.id, time: r.time, name: r.name, svc: r.svc, svc_key: r.svc_key || 'avaliacao',
   dur: r.dur || '—', status: r.status || 'pending',
+  metodo: r.metodo || '',            // laser | microagulhamento (só nas remoções)
   clientId: r.client_id, obs: r.obs || '',
   valor: parseFloat(r.valor) || 0, fpag: r.fpag || 'pix',
   reagendamentos: r.reagendamentos || 0, txId: r.transacao_id || null,
@@ -65,6 +70,7 @@ const apptToRow = (dateKey, a) => ({
   id: typeof a.id === 'string' ? parseInt(a.id.replace('a', '')) || Date.now() : a.id,
   date_key: dateKey, time: a.time, name: a.name,
   svc: a.svc, svc_key: a.svc_key || 'avaliacao',
+  metodo: a.metodo || null,
   dur: a.dur || '-', status: a.status,
   client_id: a.clientId || null, obs: a.obs || '',
   valor: a.valor || 0, fpag: a.fpag || 'pix',

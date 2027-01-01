@@ -31,11 +31,11 @@ function fmtDateBR(iso) {
 function dtToKey(dt) {
   return fmtDateKey(parseDt(dt));
 }
-// DD/MM/YYYY (ou DD/MM, assumindo ANO_BASE) → Date
+// DD/MM/YYYY (ou DD/MM, assumindo anoSel) → Date
 function parseDt(dt) {
   if (!dt || dt === 'hoje') return new Date();
   const p = dt.split('/');
-  if (p.length === 2) return new Date(ANO_BASE, parseInt(p[1]) - 1, parseInt(p[0]));
+  if (p.length === 2) return new Date(anoSel, parseInt(p[1]) - 1, parseInt(p[0]));
   if (p.length === 3) return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
   return new Date();
 }
@@ -61,8 +61,16 @@ function textColorFor(hex) {
   const lum = parseInt(hex.slice(1, 3), 16) * .299 + parseInt(hex.slice(3, 5), 16) * .587 + parseInt(hex.slice(5, 7), 16) * .114;
   return lum > 150 ? '#2d2020' : '#fff';
 }
+// O estágio já com as cores do tema em uso: as pílulas são montadas pelo JS,
+// então precisam escolher a variante aqui.
 function stageInfo(id) {
-  return STAGES.find(s => s.id === id) || { label: id, color: '#888', bg: '#f5f5f5' };
+  const s = STAGES.find(x => x.id === id) || { id, label: id, color: '#888', bg: '#f5f5f5' };
+  return noEscuro() ? { ...s, color: s.colorDark || s.color, bg: s.bgDark || s.bg } : s;
+}
+
+// Tema noturno em uso. Lê do próprio documento, que é quem manda na tela.
+function noEscuro() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
 }
 
 // ── Ícones SVG (traço no estilo Lucide) ──
@@ -93,6 +101,8 @@ const ICONS = {
   gauge: '<path d="M12 14 8.5 9.5"/><circle cx="12" cy="14" r="1.5"/><path d="M3 18a9 9 0 1 1 18 0"/>',
   banknote: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5 19 19M2 12h2M20 12h2M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
 };
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;

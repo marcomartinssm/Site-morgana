@@ -10,8 +10,15 @@ const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 const POLLING_MS = 30000;
 
 // Financeiro
-const ANO_BASE = 2026;
-const SALDO_INICIAL = 28537.50;
+// Anos que o sistema mostra. O primeiro da lista é o que abre por padrão;
+// os outros continuam acessíveis pelo seletor de ano.
+const ANOS = [2027, 2026];
+const ANO_PADRAO = ANOS[0];
+// Saldo em caixa no dia 1º de cada ano. O de 2027 é o saldo com que 2026 fechou.
+const SALDOS_INICIAIS = { 2026: 28537.50, 2027: 23623.54 };
+// Ano em uso na tela (financeiro e painel). Trocado pelo seletor.
+let anoSel = ANO_PADRAO;
+const saldoInicialDoAno = () => SALDOS_INICIAIS[anoSel] || 0;
 
 // Calendário
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -20,11 +27,13 @@ const WDAYS_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta',
 
 // Estágios do funil do CRM
 const STAGES = [
-  { id: 'novo_lead',          label: 'Novo lead',     color: '#7c9cbf', bg: '#edf2f8' },
-  { id: 'nutricao',           label: 'Nutrição',      color: '#c9a035', bg: '#fdf4e3' },
-  { id: 'cliente_ativo',      label: 'Cliente ativo', color: '#4a9068', bg: '#eaf5ee' },
-  { id: 'cliente_finalizado', label: 'Finalizado',    color: '#6b4fa0', bg: '#f0eafe' },
-  { id: 'descartado',         label: 'Descartado',    color: '#999',    bg: '#f5f5f5' },
+  // bgDark/colorDark: os mesmos estágios no tema noturno, porque a pílula é
+  // desenhada pelo JS e não herda as cores do CSS.
+  { id: 'novo_lead',          label: 'Novo lead',     color: '#7c9cbf', bg: '#edf2f8', colorDark: '#9cc0e6', bgDark: '#1e2835' },
+  { id: 'nutricao',           label: 'Nutrição',      color: '#c9a035', bg: '#fdf4e3', colorDark: '#dcb45c', bgDark: '#332a15' },
+  { id: 'cliente_ativo',      label: 'Cliente ativo', color: '#4a9068', bg: '#eaf5ee', colorDark: '#73c295', bgDark: '#1b3127' },
+  { id: 'cliente_finalizado', label: 'Finalizado',    color: '#6b4fa0', bg: '#f0eafe', colorDark: '#b398e0', bgDark: '#282040' },
+  { id: 'descartado',         label: 'Descartado',    color: '#999',    bg: '#f5f5f5', colorDark: '#9b94a6', bgDark: '#272430' },
 ];
 
 // Procedimentos: nome completo (CRM) e rótulo curto (gravado no agendamento)
@@ -33,7 +42,6 @@ const PROC_LABELS = {
   retorno: 'Avaliação de retorno',
   micropigmentacao: 'Remoção de micropigmentação',
   tatuagem: 'Remoção de tatuagem',
-  microagulhamento: 'Microagulhamento',
   locacao: 'Locação',
   depilacao: 'Depilação a laser',
 };
@@ -42,12 +50,19 @@ const SVC_SHORT_LABELS = {
   retorno: 'Av. de retorno',
   micropigmentacao: 'Remoção micropig.',
   tatuagem: 'Remoção tatuagem',
-  microagulhamento: 'Microagulhamento',
   locacao: 'Locação',
   depilacao: 'Depilação laser',
 };
+
+// Como a remoção é feita. Microagulhamento é método, não procedimento: a remoção
+// é a mesma, muda a técnica. Só as duas remoções perguntam o método.
+const METODO_LABELS = { laser: 'Laser', microagulhamento: 'Microagulhamento' };
+const PROCS_COM_METODO = ['micropigmentacao', 'tatuagem'];
+const METODO_PADRAO = 'laser';
+const temMetodo = svcKey => PROCS_COM_METODO.includes(svcKey);
+const metodoLabel = m => METODO_LABELS[m] || '';
 // Procedimentos que contam sessões na ficha do cliente
-const PROCS_COM_SESSAO = ['micropigmentacao', 'tatuagem', 'microagulhamento'];
+const PROCS_COM_SESSAO = ['micropigmentacao', 'tatuagem'];
 // Procedimentos que entram no histórico da ficha mas NÃO somam sessão: a avaliação
 // de retorno é gratuita e acompanha um tratamento que já está em andamento.
 const PROCS_SEM_SESSAO = ['retorno'];
@@ -65,6 +80,18 @@ const PROCS_CENTRO_LOCACAO = ['locacao'];
 // primeiro nome da cliente e nenhum contato. A lista é editável em Ajustes.
 const LOCAIS_PADRAO = ['Sala própria', 'Turvo', 'Sombrio', 'Jacinto', 'Criciúma'];
 const LOCAL_PADRAO = 'Sala própria';
+
+// Quem entra no cadastro pode ser cliente da clínica ou profissional que aluga a
+// máquina. A locatária não é lead: fica fora do funil, da carteira e da recorrência.
+const TIPOS_CADASTRO = [
+  { id: 'cliente',   label: 'Lead / cliente' },
+  { id: 'locataria', label: 'Locatária da máquina' },
+];
+const TIPO_PADRAO = 'cliente';
+const isLocataria = c => (c.tipo || TIPO_PADRAO) === 'locataria';
+
+// Por onde a cliente chegou. Campo opcional: "—" quando ela não disse.
+const MIDIAS_ORIGEM = ['Instagram', 'Indicação', 'Google', 'Facebook', 'Outro'];
 
 // Mensagem de pós-atendimento (WhatsApp) enviada ao concluir um atendimento.
 // O envio sai pelo n8n, que espera POS_ATENDIMENTO_DELAY_MIN antes de mandar.

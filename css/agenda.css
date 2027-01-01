@@ -85,8 +85,8 @@
 }
 
 .cal-day.today {
-  background: var(--brand-700);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 700;
   box-shadow: 0 4px 10px -4px rgba(92, 68, 112, .6);
 }
@@ -292,7 +292,7 @@
 
 .ts-icon-gold {
   background: var(--gold-light);
-  color: #8a6a3a;
+  color: var(--tag-warn-fg);
 }
 
 .ts-val {
@@ -468,12 +468,12 @@
 }
 
 .appt-btn-wpp {
-  color: #1fa855;
+  color: var(--success);
 }
 
 .appt-btn-wpp:hover {
-  background: #e4f7ea;
-  color: #12863f;
+  background: var(--tag-ok-bg);
+  color: var(--tag-ok-fg);
 }
 
 .appt-btn-cancel:hover {
@@ -540,7 +540,7 @@
 
 .appt-btn.appt-btn-done:hover {
   background: var(--success);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .appt-btn-done .icon {
@@ -746,8 +746,8 @@
   width: 100%;
   height: 40px;
   border-radius: 10px;
-  background: var(--brand-700);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 600;
   transition: background .15s;
@@ -789,4 +789,15 @@
 .appt-tag-conf .icon {
   width: 12px;
   height: 12px;
+}
+
+/* Microagulhamento aparece junto do procedimento no card da agenda */
+.metodo-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tag-roxo-bg);
+  color: var(--tag-roxo-fg);
+  font-size: 10px;
+  font-weight: 700;
 }

@@ -10,6 +10,16 @@
   <meta name="theme-color" content="#ffffff"/>
   <title>Morgana Pires Laser Removal</title>
 
+  <script>
+    // Roda antes do CSS pintar a tela, senão o claro aparece por um instante
+    (function () {
+      var escolha = localStorage.getItem('mp_tema') || 'auto';
+      var escuro = escolha === 'escuro' ||
+        (escolha === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (escuro) document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -60,6 +70,7 @@
       </div>
       <div class="topbar-right">
         <span class="sync-status" id="syncStatus"></span>
+        <button class="btn-icon" id="temaBtn" onclick="alternarTema()" title="Alternar tema" aria-label="Alternar tema"></button>
         <button class="btn-ghost" id="topBtn2" onclick="topAction2()" hidden><span data-icon="settings"></span><span>Configurar</span></button>
         <button class="btn-primary" id="topBtn" onclick="topAction()"><span data-icon="plus"></span><span>Novo agendamento</span></button>
       </div>
@@ -147,20 +158,21 @@
 
       <!-- ═══ FINANCEIRO ═══ -->
       <section class="page" id="page-fin">
-        <div class="ptabs">
-          <div class="ptab" onclick="setPeriod('jan',this)">Jan</div>
-          <div class="ptab" onclick="setPeriod('fev',this)">Fev</div>
-          <div class="ptab" onclick="setPeriod('mar',this)">Mar</div>
-          <div class="ptab" onclick="setPeriod('abr',this)">Abr</div>
-          <div class="ptab" onclick="setPeriod('mai',this)">Mai</div>
-          <div class="ptab" onclick="setPeriod('jun',this)">Jun</div>
-          <div class="ptab" onclick="setPeriod('jul',this)">Jul</div>
-          <div class="ptab" onclick="setPeriod('ago',this)">Ago</div>
-          <div class="ptab" onclick="setPeriod('set',this)">Set</div>
-          <div class="ptab" onclick="setPeriod('out',this)">Out</div>
-          <div class="ptab" onclick="setPeriod('nov',this)">Nov</div>
-          <div class="ptab" onclick="setPeriod('dez',this)">Dez</div>
-          <div class="ptab ptab-year" onclick="setPeriod('ano',this)">2026</div>
+        <div class="year-bar" id="yearBarFin"></div>
+        <div class="ptabs" id="finTabs">
+          <div class="ptab" data-p="jan" onclick="setPeriod('jan',this)">Jan</div>
+          <div class="ptab" data-p="fev" onclick="setPeriod('fev',this)">Fev</div>
+          <div class="ptab" data-p="mar" onclick="setPeriod('mar',this)">Mar</div>
+          <div class="ptab" data-p="abr" onclick="setPeriod('abr',this)">Abr</div>
+          <div class="ptab" data-p="mai" onclick="setPeriod('mai',this)">Mai</div>
+          <div class="ptab" data-p="jun" onclick="setPeriod('jun',this)">Jun</div>
+          <div class="ptab" data-p="jul" onclick="setPeriod('jul',this)">Jul</div>
+          <div class="ptab" data-p="ago" onclick="setPeriod('ago',this)">Ago</div>
+          <div class="ptab" data-p="set" onclick="setPeriod('set',this)">Set</div>
+          <div class="ptab" data-p="out" onclick="setPeriod('out',this)">Out</div>
+          <div class="ptab" data-p="nov" onclick="setPeriod('nov',this)">Nov</div>
+          <div class="ptab" data-p="dez" onclick="setPeriod('dez',this)">Dez</div>
+          <div class="ptab ptab-year" data-p="ano" onclick="setPeriod('ano',this)">2027</div>
         </div>
 
         <div class="regime-bar">
@@ -329,20 +341,21 @@
 
       <!-- ═══ PAINEL DE MÉTRICAS ═══ -->
       <section class="page" id="page-painel">
+        <div class="year-bar" id="yearBarPainel"></div>
         <div class="ptabs" id="pnTabs">
-          <div class="ptab" onclick="setPainelPeriod('jan',this)">Jan</div>
-          <div class="ptab" onclick="setPainelPeriod('fev',this)">Fev</div>
-          <div class="ptab" onclick="setPainelPeriod('mar',this)">Mar</div>
-          <div class="ptab" onclick="setPainelPeriod('abr',this)">Abr</div>
-          <div class="ptab" onclick="setPainelPeriod('mai',this)">Mai</div>
-          <div class="ptab" onclick="setPainelPeriod('jun',this)">Jun</div>
-          <div class="ptab" onclick="setPainelPeriod('jul',this)">Jul</div>
-          <div class="ptab" onclick="setPainelPeriod('ago',this)">Ago</div>
-          <div class="ptab" onclick="setPainelPeriod('set',this)">Set</div>
-          <div class="ptab" onclick="setPainelPeriod('out',this)">Out</div>
-          <div class="ptab" onclick="setPainelPeriod('nov',this)">Nov</div>
-          <div class="ptab" onclick="setPainelPeriod('dez',this)">Dez</div>
-          <div class="ptab ptab-year" onclick="setPainelPeriod('ano',this)">2026</div>
+          <div class="ptab" data-p="jan" onclick="setPainelPeriod('jan',this)">Jan</div>
+          <div class="ptab" data-p="fev" onclick="setPainelPeriod('fev',this)">Fev</div>
+          <div class="ptab" data-p="mar" onclick="setPainelPeriod('mar',this)">Mar</div>
+          <div class="ptab" data-p="abr" onclick="setPainelPeriod('abr',this)">Abr</div>
+          <div class="ptab" data-p="mai" onclick="setPainelPeriod('mai',this)">Mai</div>
+          <div class="ptab" data-p="jun" onclick="setPainelPeriod('jun',this)">Jun</div>
+          <div class="ptab" data-p="jul" onclick="setPainelPeriod('jul',this)">Jul</div>
+          <div class="ptab" data-p="ago" onclick="setPainelPeriod('ago',this)">Ago</div>
+          <div class="ptab" data-p="set" onclick="setPainelPeriod('set',this)">Set</div>
+          <div class="ptab" data-p="out" onclick="setPainelPeriod('out',this)">Out</div>
+          <div class="ptab" data-p="nov" onclick="setPainelPeriod('nov',this)">Nov</div>
+          <div class="ptab" data-p="dez" onclick="setPainelPeriod('dez',this)">Dez</div>
+          <div class="ptab ptab-year" data-p="ano" onclick="setPainelPeriod('ano',this)">2027</div>
         </div>
 
         <div class="pn-head">
@@ -391,6 +404,19 @@
           </div>
           <div class="form-actions">
             <button class="btn-primary" onclick="saveLocais()">Salvar locais</button>
+          </div>
+        </div>
+
+        <div class="card card-narrow">
+          <div class="card-title">Aparência</div>
+          <div class="form-group">
+            <label class="form-label">Tema</label>
+            <div class="tema-opcoes" id="temaOpcoes">
+              <button class="tema-op" data-tema="auto" onclick="setTema('auto')">Automático</button>
+              <button class="tema-op" data-tema="claro" onclick="setTema('claro')">Claro</button>
+              <button class="tema-op" data-tema="escuro" onclick="setTema('escuro')">Escuro</button>
+            </div>
+            <div class="form-hint">No automático, o sistema segue o tema do celular ou do computador.</div>
           </div>
         </div>
 
@@ -455,14 +481,20 @@
 
     <div class="form-group">
       <label class="form-label">Procedimento</label>
-      <select class="form-select" id="mSvc">
+      <select class="form-select" id="mSvc" onchange="onSvcChange()">
         <option value="avaliacao">Avaliação</option>
         <option value="retorno">Avaliação de retorno</option>
         <option value="micropigmentacao">Remoção de micropigmentação</option>
         <option value="tatuagem">Remoção de tatuagem</option>
-        <option value="microagulhamento">Microagulhamento</option>
         <option value="locacao">Locação</option>
         <option value="depilacao">Depilação a laser</option>
+      </select>
+    </div>
+    <div class="form-group" id="mMetodoGroup" style="display:none">
+      <label class="form-label">Método</label>
+      <select class="form-select" id="mMetodo">
+        <option value="laser">Laser</option>
+        <option value="microagulhamento">Microagulhamento</option>
       </select>
     </div>
     <div class="form-grid2">
@@ -513,11 +545,20 @@
       <div class="form-group"><label class="form-label">Telefone <span class="form-opt">(opcional)</span></label><input class="form-input" id="cnPhone" placeholder="Deixe vazio se não tiver"/></div>
       <div class="form-group"><label class="form-label">Aniversário <span class="form-opt">(opcional)</span></label><input class="form-input" type="date" id="cnBday"/></div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Local de atendimento</label>
-      <select class="form-select" id="cnLocal"></select>
+    <div class="form-grid2">
+      <div class="form-group">
+        <label class="form-label">Cadastro</label>
+        <select class="form-select" id="cnTipo" onchange="onTipoCadastroChange()">
+          <option value="cliente">Lead / cliente</option>
+          <option value="locataria">Locatária da máquina</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Local de atendimento</label>
+        <select class="form-select" id="cnLocal"></select>
+      </div>
     </div>
-    <div class="form-group">
+    <div class="form-group" id="cnStageGroup">
       <label class="form-label">Estágio</label>
       <select class="form-select" id="cnStage">
         <option value="novo_lead">Novo lead</option>
@@ -529,15 +570,25 @@
     </div>
     <div class="form-group">
       <label class="form-label">Procedimento de interesse</label>
-      <div class="proc-chips" id="cnProcChips">
+      <div class="proc-chips" id="cnProcChips" onchange="onProcChipChange()">
         <label class="proc-chip"><input type="checkbox" value="avaliacao"/> Avaliação</label>
         <label class="proc-chip"><input type="checkbox" value="micropigmentacao"/> Remoção de micropigmentação</label>
         <label class="proc-chip"><input type="checkbox" value="tatuagem"/> Remoção de tatuagem</label>
-        <label class="proc-chip"><input type="checkbox" value="microagulhamento"/> Microagulhamento</label>
         <label class="proc-chip"><input type="checkbox" value="locacao"/> Locação</label>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">Observações</label><input class="form-input" id="cnObs" placeholder="Notas, origem do lead..."/></div>
+    <div class="form-group" id="cnMetodoGroup" style="display:none">
+      <label class="form-label">Método <span class="form-opt">(da remoção)</span></label>
+      <select class="form-select" id="cnMetodo">
+        <option value="laser">Laser</option>
+        <option value="microagulhamento">Microagulhamento</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mídia de origem <span class="form-opt">(opcional)</span></label>
+      <select class="form-select" id="cnMidia"></select>
+    </div>
+    <div class="form-group"><label class="form-label">Observações</label><input class="form-input" id="cnObs" placeholder="Notas sobre a cliente..."/></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('clientModal')">Cancelar</button>
       <button class="btn-save" onclick="saveClient()">Cadastrar</button>
@@ -559,9 +610,15 @@
         <option value="retorno">Avaliação de retorno</option>
         <option value="micropigmentacao">Remoção de micropigmentação</option>
         <option value="tatuagem">Remoção de tatuagem</option>
-        <option value="microagulhamento">Microagulhamento</option>
         <option value="locacao">Locação</option>
         <option value="depilacao">Depilação a laser</option>
+      </select>
+    </div>
+    <div class="form-group" id="pmMetodoGroup" style="display:none">
+      <label class="form-label">Método</label>
+      <select class="form-select" id="pmMetodo">
+        <option value="laser">Laser</option>
+        <option value="microagulhamento">Microagulhamento</option>
       </select>
     </div>
     <div class="form-grid2">
@@ -666,6 +723,7 @@
 <script src="js/painel.js"></script>
 <script src="js/whatsapp.js"></script>
 <script src="js/configuracoes.js"></script>
+<script src="js/tema.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

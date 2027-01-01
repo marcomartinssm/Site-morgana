@@ -34,7 +34,7 @@ const PERIOD_MAP = {
   abr: { m: 3, label: 'Abril' },    mai: { m: 4, label: 'Maio' },      jun: { m: 5, label: 'Junho' },
   jul: { m: 6, label: 'Julho' },    ago: { m: 7, label: 'Agosto' },    set: { m: 8, label: 'Setembro' },
   out: { m: 9, label: 'Outubro' },  nov: { m: 10, label: 'Novembro' }, dez: { m: 11, label: 'Dezembro' },
-  ano: { m: -1, label: ANO_BASE + ' — Anual' },
+  ano: { m: -1, label: anoSel + ' — Anual' },
 };
 const PERIOD_ORDER = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -64,7 +64,7 @@ function listByRegime(p, reg) {
   const { m } = PERIOD_MAP[p];
   return list.filter(x => {
     const d = reg === 'caixa' ? cashDate(x) : parseDt(x.dt);
-    return d.getMonth() === m && d.getFullYear() === ANO_BASE;
+    return d.getMonth() === m && d.getFullYear() === anoSel;
   });
 }
 
@@ -82,7 +82,7 @@ function calcPeriod(p, reg = regime) {
 function regimeBridge(p) {
   if (p === 'ano') return null;
   const { m } = PERIOD_MAP[p];
-  const noMes = d => d.getFullYear() === ANO_BASE && d.getMonth() === m;
+  const noMes = d => d.getFullYear() === anoSel && d.getMonth() === m;
   const r = { compI: 0, compE: 0, caixaI: 0, caixaE: 0, foraI: 0, foraE: 0, veioI: 0, veioE: 0 };
   transactions.forEach(x => {
     const comp = noMes(parseDt(x.dt));
@@ -103,17 +103,17 @@ function getSaldoCaixa(p, projetado = false) {
     if (!projetado && isPending(x)) return saldo;
     if (p !== 'ano') {
       const d = cashDate(x);
-      if (d.getFullYear() !== ANO_BASE || d.getMonth() > PERIOD_MAP[p].m) return saldo;
+      if (d.getFullYear() !== anoSel || d.getMonth() > PERIOD_MAP[p].m) return saldo;
     }
     return saldo + (isIncome(x) ? x.v : -x.v);
-  }, SALDO_INICIAL);
+  }, saldoInicialDoAno());
 }
 
 // Variação em relação ao mês anterior
 function getPeriodLabel(p) {
-  if (p === 'ano') return { id: 'Anual ' + ANO_BASE, ed: 'Anual ' + ANO_BASE, pd: 'Anual ' + ANO_BASE };
+  if (p === 'ano') return { id: 'Anual ' + anoSel, ed: 'Anual ' + anoSel, pd: 'Anual ' + anoSel };
   const prevIdx = PERIOD_ORDER.indexOf(p) - 1;
-  if (prevIdx < 0) return { id: 'base ' + ANO_BASE, ed: 'base ' + ANO_BASE, pd: 'base ' + ANO_BASE };
+  if (prevIdx < 0) return { id: 'base ' + anoSel, ed: 'base ' + anoSel, pd: 'base ' + anoSel };
 
   const c = calcPeriod(p);
   const prev = calcPeriod(PERIOD_ORDER[prevIdx]);
@@ -174,8 +174,8 @@ function dizimoDoPeriodo(p) {
 function mesSeguinte(p) {
   if (p === 'ano') return null;
   const i = PERIOD_ORDER.indexOf(p);
-  return i < 11 ? { p: PERIOD_ORDER[i + 1], label: PERIOD_MAP[PERIOD_ORDER[i + 1]].label, ano: ANO_BASE }
-                : { p: 'jan', label: 'Janeiro', ano: ANO_BASE + 1 };
+  return i < 11 ? { p: PERIOD_ORDER[i + 1], label: PERIOD_MAP[PERIOD_ORDER[i + 1]].label, ano: anoSel }
+                : { p: 'jan', label: 'Janeiro', ano: anoSel + 1 };
 }
 
 // Dízimo já lançado em um mês (centro de custo Dízimo)
@@ -193,16 +193,48 @@ function apptSvcByTxId() {
   return map;
 }
 
-// ── Período e seções ──
-// O financeiro abre no mês atual; passado o ano-base, abre no anual
-function initPeriod() {
+// ── Ano, período e seções ──
+// Desenha os botões de ano. O ano em uso fica em destaque; os outros ficam
+// disponíveis para consulta, sem tirar o ano corrente da frente.
+function renderYearBars() {
+  const html = ANOS.map(a =>
+    `<button class="yr-btn${a === anoSel ? ' active' : ''}" data-ano="${a}" onclick="setAno(${a})">${a}</button>`).join('');
+  ['yearBarFin', 'yearBarPainel'].forEach(id => { if ($(id)) $(id).innerHTML = html; });
+}
+
+// Troca o ano do financeiro e do painel de uma vez só
+function setAno(ano) {
+  if (ano === anoSel) return;
+  anoSel = ano;
+  PERIOD_MAP.ano.label = ano + ' — Anual';
+  document.querySelectorAll('.ptab-year').forEach(t => { t.textContent = ano; });
+  renderYearBars();
+  const p = periodoDeAbertura();
+  abrirPeriodo('#finTabs', p, setPeriod);
+  abrirPeriodo('#pnTabs', p, setPainelPeriod);
+}
+
+// Mês corrente quando o ano escolhido é o de hoje; o ano inteiro nos demais
+function periodoDeAbertura() {
   const hoje = new Date();
-  if (hoje.getFullYear() === ANO_BASE) curPeriod = PERIOD_ORDER[hoje.getMonth()];
-  else if (hoje.getFullYear() > ANO_BASE) curPeriod = 'ano';
+  return hoje.getFullYear() === anoSel ? PERIOD_ORDER[hoje.getMonth()] : 'ano';
+}
+
+function abrirPeriodo(escopo, p, fn) {
+  const tab = document.querySelector(`${escopo} .ptab[data-p="${p}"]`);
+  if (tab) fn(p, tab);
+}
+
+// O financeiro abre no mês atual; em outro ano, abre no anual
+function initPeriod() {
+  curPeriod = periodoDeAbertura();
+  document.querySelectorAll('#finTabs .ptab').forEach(t =>
+    t.classList.toggle('active', t.dataset.p === curPeriod));
 }
 
 // Aba do período atual, mesmo antes do primeiro clique
-const periodTab = () => document.querySelector('.ptab.active')
+const periodTab = () => document.querySelector('#finTabs .ptab.active')
+                     || document.querySelector(`#finTabs .ptab[data-p="${curPeriod}"]`)
   || document.querySelectorAll('.ptab')[PERIOD_ORDER.indexOf(curPeriod)]
   || document.querySelector('.ptab-year');
 
@@ -263,7 +295,7 @@ function renderRegimeBridge(p) {
 
 function setPeriod(p, el) {
   if (!el) return;
-  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#finTabs .ptab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
   curPeriod = p;
 
@@ -276,7 +308,7 @@ function setPeriod(p, el) {
   $('kI').textContent = 'R$ ' + fmtMoney(c.i);
   $('kE').textContent = 'R$ ' + fmtMoney(c.e);
   $('kP').textContent = (lucro >= 0 ? '+R$ ' : '-R$ ') + fmtMoney(Math.abs(lucro));
-  $('kP').style.color = lucro >= 0 ? '#2e7d4f' : '#b85050';
+  $('kP').style.color = lucro >= 0 ? 'var(--success)' : 'var(--danger)';
   const saldo = getSaldoCaixa(p);
   const saldoProjetado = getSaldoCaixa(p, true);
   $('kT').textContent = 'R$ ' + fmtMoney(saldo);
@@ -287,8 +319,8 @@ function setPeriod(p, el) {
   $('kPd').textContent = lbl.pd;
   $('kTd').textContent =
     Math.abs(saldoProjetado - saldo) >= 0.01 ? 'Projetado: R$ ' + fmtMoney(saldoProjetado) :
-    p === 'jan' ? 'Saldo inicial: R$ ' + fmtMoney(SALDO_INICIAL) :
-    p === 'ano' ? 'Acumulado ' + ANO_BASE :
+    p === 'jan' ? 'Saldo inicial de ' + anoSel + ': R$ ' + fmtMoney(saldoInicialDoAno()) :
+    p === 'ano' ? 'Acumulado ' + anoSel :
     'Acumulado até ' + PERIOD_MAP[p].label.slice(0, 3);
 
   const labels = p === 'ano' ? ['Q1', 'Q2', 'Q3', 'Q4'] : ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'];
@@ -319,10 +351,10 @@ function renderDizimo(p) {
   const d = dizimoDoPeriodo(p);
   const prox = mesSeguinte(p);
   const jaLancado = prox ? dizimoLancado(prox.p) : 0;
-  const mesBase = p === 'ano' ? ANO_BASE + ' inteiro' : PERIOD_MAP[p].label;
+  const mesBase = p === 'ano' ? anoSel + ' inteiro' : PERIOD_MAP[p].label;
 
   $('dzEyebrow').textContent = prox
-    ? 'A realizar em ' + prox.label + (prox.ano !== ANO_BASE ? ' de ' + prox.ano : '')
+    ? 'A realizar em ' + prox.label + (prox.ano !== anoSel ? ' de ' + prox.ano : '')
     : 'Dízimo do ano';
   $('dzValor').textContent = 'R$ ' + fmtMoney(d.dizimo);
   $('dzSub').textContent = '10% do resultado de Locações e Estética em ' + mesBase;
@@ -344,7 +376,7 @@ function renderDizimo(p) {
   const linhas = PERIOD_ORDER.map(mes => {
     const calc = dizimoDoPeriodo(mes);
     const seg = mesSeguinte(mes);
-    return { mes, calc, lancado: dizimoLancado(seg && seg.ano === ANO_BASE ? seg.p : null), seg };
+    return { mes, calc, lancado: dizimoLancado(seg && seg.ano === anoSel ? seg.p : null), seg };
   }).filter(l => l.calc.receitas || l.calc.despesas || l.lancado);
 
   $('dzHist').innerHTML = `
