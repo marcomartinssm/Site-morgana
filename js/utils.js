@@ -31,11 +31,11 @@ function fmtDateBR(iso) {
 function dtToKey(dt) {
   return fmtDateKey(parseDt(dt));
 }
-// DD/MM/YYYY (ou DD/MM, assumindo ANO_BASE) → Date
+// DD/MM/YYYY (ou DD/MM, assumindo anoSel) → Date
 function parseDt(dt) {
   if (!dt || dt === 'hoje') return new Date();
   const p = dt.split('/');
-  if (p.length === 2) return new Date(ANO_BASE, parseInt(p[1]) - 1, parseInt(p[0]));
+  if (p.length === 2) return new Date(anoSel, parseInt(p[1]) - 1, parseInt(p[0]));
   if (p.length === 3) return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
   return new Date();
 }

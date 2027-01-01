@@ -1344,3 +1344,35 @@
     color: var(--muted);
   }
 }
+
+/* ── Seletor de ano ──
+   O ano em uso fica em destaque; os outros continuam a um clique. */
+.year-bar {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.yr-btn {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  cursor: pointer;
+}
+
+.yr-btn:hover {
+  border-color: var(--brand-500);
+  color: var(--brand-500);
+}
+
+.yr-btn.active {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: #fff;
+}

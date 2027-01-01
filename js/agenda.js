@@ -132,7 +132,7 @@ function renderApptRow(a) {
         <div class="appt-card ${isCancelled ? 'is-cancelled' : a.status}">
           <div class="appt-main">
             <div class="appt-name">${a.name}${clientChip}${resched}${confChip}${posChip}</div>
-            <div class="appt-svc">${a.svc}${a.obs ? ' · ' + a.obs : ''}</div>
+            <div class="appt-svc">${a.svc}${a.metodo === 'microagulhamento' ? ' <span class="metodo-tag">microagulhamento</span>' : ''}${a.obs ? ' · ' + a.obs : ''}</div>
           </div>
           <div class="appt-meta">
             ${valor}
@@ -312,8 +312,17 @@ function openNewApptModal() {
   clearApptClient();
   $('mName').value = '';
   $('mObs').value = '';
+  onSvcChange();
   $('apptModal').classList.add('open');
   setTimeout(() => $('mName').focus(), 100);
+}
+
+// O método só faz sentido nas remoções: nos outros procedimentos o campo some.
+function onSvcChange(svcKey, metodo) {
+  const svc = svcKey || $('mSvc').value;
+  const mostra = temMetodo(svc);
+  $('mMetodoGroup').style.display = mostra ? '' : 'none';
+  if (mostra) $('mMetodo').value = metodo || METODO_PADRAO;
 }
 
 function editAppt(id) {
@@ -322,6 +331,7 @@ function editAppt(id) {
   $('mDate').value = agendaSelDate;
   $('mTime').value = a.time;
   $('mSvc').value = a.svc_key || 'avaliacao';
+  onSvcChange(a.svc_key, a.metodo);
   $('mVal').value = a.valor || '';
   $('mFpag').value = a.fpag || 'pix';
   $('mObs').value = a.obs || '';
@@ -483,6 +493,7 @@ function createLeadFromAppt() {
     since: 'Agenda',
     stage: 'novo_lead',
     procs: proc && !PROCS_SEM_CLIENTE.includes(proc) ? [proc] : [],
+    tipo: proc === 'locacao' ? 'locataria' : TIPO_PADRAO,
     obs: 'Criado via agenda.',
   });
 
@@ -492,11 +503,11 @@ function createLeadFromAppt() {
 }
 
 // Ao agendar um procedimento, atualiza a ficha e o estágio do cliente
-function registerApptOnClient(c, svcKey, dateKey, obs) {
+function registerApptOnClient(c, svcKey, dateKey, obs, metodo) {
   if (PROCS_COM_SESSAO.includes(svcKey)) {
     if (!c.procedimentos) c.procedimentos = [];
     const sessao = c.procedimentos.filter(p => p.tipo === svcKey).length + 1;
-    c.procedimentos.unshift({ tipo: svcKey, sessao, data: fmtDateBR(dateKey), regiao: '', obs: obs || 'Agendado' });
+    c.procedimentos.unshift({ tipo: svcKey, sessao, metodo: metodo || METODO_PADRAO, data: fmtDateBR(dateKey), regiao: '', obs: obs || 'Agendado' });
     c.visits = countSessions(c.procedimentos);
     c.last = fmtDateBR(dateKey);
     if (!c.procs.includes(svcKey)) c.procs.push(svcKey);
@@ -524,6 +535,7 @@ function saveAppt() {
   const dt = $('mDate').value || agendaSelDate;
   const time = $('mTime').value;
   const svc_key = $('mSvc').value;
+  const metodo = temMetodo(svc_key) ? $('mMetodo').value : '';
   const obs = $('mObs').value.trim();
   const valor = parseFloat($('mVal').value) || 0;
   const fpag = $('mFpag').value || 'pix';
@@ -532,14 +544,14 @@ function saveAppt() {
   const editDate = $('apptModal').dataset.editDate;
 
   // Vincula o procedimento ao cliente (apenas em novos agendamentos)
-  if (!editId && linkedC) registerApptOnClient(linkedC, svc_key, dt, obs);
+  if (!editId && linkedC) registerApptOnClient(linkedC, svc_key, dt, obs, metodo);
 
   let savedAppt;
   if (editId) {
     const origArr = getApptDay(editDate);
     const orig = origArr.find(x => String(x.id) === String(editId));
     if (orig) {
-      savedAppt = { ...orig, time, svc, svc_key, obs, valor, fpag, name, clientId: apptLinkedClientId || orig.clientId };
+      savedAppt = { ...orig, time, svc, svc_key, metodo, obs, valor, fpag, name, clientId: apptLinkedClientId || orig.clientId };
       const newStatus = $('mStatus').value || orig.status;
       const moved = dt !== editDate || time !== orig.time;
       if (orig.status === 'done' && newStatus === 'done') {
@@ -564,7 +576,7 @@ function saveAppt() {
       setApptDay(editDate, origArr.filter(x => x !== orig));
     }
   } else {
-    savedAppt = { id: Date.now(), time, name, svc, svc_key, obs, valor, fpag, status: 'pending', clientId: apptLinkedClientId, reagendamentos: 0 };
+    savedAppt = { id: Date.now(), time, name, svc, svc_key, metodo, obs, valor, fpag, status: 'pending', clientId: apptLinkedClientId, reagendamentos: 0 };
   }
 
   if (savedAppt) {

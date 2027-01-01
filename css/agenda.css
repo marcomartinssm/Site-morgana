@@ -790,3 +790,14 @@
   width: 12px;
   height: 12px;
 }
+
+/* Microagulhamento aparece junto do procedimento no card da agenda */
+.metodo-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f0eafe;
+  color: #6b4fa0;
+  font-size: 10px;
+  font-weight: 700;
+}

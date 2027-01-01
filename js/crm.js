@@ -19,6 +19,9 @@ function newClient(fields) {
     visits: 0,
     spent: 0,
     last: '—',
+    tipo: TIPO_PADRAO,
+    midia: '',
+    metodo: '',
     procs: [],
     obs: '',
     procedimentos: [],
@@ -53,6 +56,11 @@ function mergeIntoClient(c, fields) {
 function localTag(c) {
   const l = c.local || LOCAL_PADRAO;
   return l === LOCAL_PADRAO ? '' : ` <span class="local-tag">${l}</span>`;
+}
+
+// Quem aluga a máquina não é cliente da clínica: fica marcada para não se misturar
+function tipoTag(c) {
+  return isLocataria(c) ? ' <span class="locataria-tag">Locatária</span>' : '';
 }
 
 function addOrMergeClient(fields) {
@@ -121,7 +129,7 @@ function renderCRMList(list = clients) {
       <div class="client-card${selClientId === c.id ? ' active' : ''}" data-client-id="${c.id}" onclick="selClient(${c.id})">
         <div class="avatar ${c.av}">${getIn(c.name)}</div>
         <div class="fill">
-          <div class="client-card-name">${c.name}${localTag(c)}</div>
+          <div class="client-card-name">${c.name}${tipoTag(c)}${localTag(c)}</div>
           <div class="tag-row">${procTags}</div>
         </div>
         <div class="client-card-side">
@@ -195,8 +203,9 @@ function clientApptStats(clientId) {
 
 // A avaliação de retorno não tem número de sessão, então o campo some do modal.
 function onProcTipoChange() {
-  const retorno = PROCS_SEM_SESSAO.includes($('pmTipo').value);
-  $('pmSessaoGroup').style.display = retorno ? 'none' : '';
+  const tipo = $('pmTipo').value;
+  $('pmSessaoGroup').style.display = PROCS_SEM_SESSAO.includes(tipo) ? 'none' : '';
+  $('pmMetodoGroup').style.display = temMetodo(tipo) ? '' : 'none';
 }
 
 function buildClientDetail(c) {
@@ -208,7 +217,7 @@ function buildClientDetail(c) {
         <div class="proc-item">
           <div class="proc-num${PROCS_SEM_SESSAO.includes(p.tipo) ? ' proc-num-retorno' : ''}">${PROCS_SEM_SESSAO.includes(p.tipo) ? '&#8635;' : p.sessao}</div>
           <div class="fill">
-            <div class="proc-title">${PROC_LABELS[p.tipo]}<span class="proc-region"> · ${p.regiao}</span></div>
+            <div class="proc-title">${PROC_LABELS[p.tipo] || p.tipo}${p.metodo ? `<span class="proc-metodo">${metodoLabel(p.metodo)}</span>` : ''}<span class="proc-region"> · ${p.regiao}</span></div>
             ${p.obs ? `<div class="proc-obs">${p.obs}</div>` : ''}
           </div>
           <div class="proc-date">${p.data}</div>
@@ -224,7 +233,7 @@ function buildClientDetail(c) {
       <button class="dp-back" onclick="fecharFicha()">${icon('chevronLeft')}<span>${viewAntesDaFicha === 'kanban' ? 'Voltar ao funil' : 'Voltar para a lista'}</span></button>
       <div class="dp-top">
         <div class="dp-avatar ${c.av}">${getIn(c.name)}</div>
-        <div class="dp-name">${c.name}</div>
+        <div class="dp-name">${c.name}${isLocataria(c) ? ' <span class="locataria-tag">Locatária</span>' : ''}</div>
         <div class="dp-since">${c.phone && c.phone !== '—' ? c.phone + ' · ' : ''}desde ${c.since}</div>
         <div class="dp-tags">
           <select class="form-select stage-select" style="background-color:${st.bg};color:${st.color};border-color:${st.color}40" onchange="changeStage(${c.id},this.value)">${stageOpts}</select>
@@ -249,6 +258,7 @@ function buildClientDetail(c) {
         <div class="info-row"><span class="info-label">Telefone</span><span>${c.phone}</span></div>
         <div class="info-row"><span class="info-label">Local</span><span><select class="info-select" onchange="changeLocal(${c.id},this.value)">${optsLocais(c.local || LOCAL_PADRAO)}</select></span></div>
         <div class="info-row"><span class="info-label">Aniversário</span><span>${c.bday}</span></div>
+        <div class="info-row"><span class="info-label">Mídia de origem</span><span><select class="info-select" onchange="changeMidia(${c.id},this.value)">${optsMidia(c.midia)}</select></span></div>
         <div class="info-row"><span class="info-label">Última sessão</span><span>${c.last}</span></div>
         ${c.obs ? `<div class="info-row info-row-top"><span class="info-label">Obs.</span><span class="info-obs">${c.obs}</span></div>` : ''}
       </div>
@@ -272,6 +282,20 @@ function changeLocal(id, local) {
   sbUpsertCliente(c);
   renderCRMList();
   if (crmView === 'kanban') renderKanban();
+}
+
+// Lista de mídias, com a opção de deixar em branco
+function optsMidia(atual) {
+  const opts = ['', ...MIDIAS_ORIGEM];
+  return opts.map(m =>
+    `<option value="${m}"${(atual || '') === m ? ' selected' : ''}>${m || '— não informado —'}</option>`).join('');
+}
+
+function changeMidia(id, midia) {
+  const c = clients.find(x => x.id === id);
+  if (!c || (c.midia || '') === midia) return;
+  c.midia = midia;
+  sbUpsertCliente(c);
 }
 
 function changeStage(id, stage) {
@@ -313,7 +337,7 @@ function renderKanbanCard(c) {
     <div class="kb-card" data-client-id="${c.id}" onclick="selKanban(${c.id})">
       <div class="kb-card-head">
         <div class="avatar avatar-sm ${c.av}">${getIn(c.name)}</div>
-        <div class="kb-card-name">${c.name}</div>
+        <div class="kb-card-name">${c.name}${tipoTag(c)}</div>
       </div>
       <div class="tag-row kb-tags">${procTags}</div>
       <div class="kb-card-meta">${c.phone} · ${c.visits || 0} sessões</div>
@@ -328,13 +352,35 @@ function selKanban(id) {
 // ── Modal: novo cliente ──
 function openClientModal() {
   $('cnLocal').innerHTML = optsLocais(LOCAIS_ATENDIMENTO[0] || LOCAL_PADRAO);
+  $('cnMidia').innerHTML = '<option value="">— não informado —</option>' +
+    MIDIAS_ORIGEM.map(m => `<option value="${m}">${m}</option>`).join('');
+  $('cnTipo').value = TIPO_PADRAO;
+  onTipoCadastroChange();
+  onProcChipChange();
   openModal('clientModal');
+}
+
+// Locatária não é lead: o funil e o procedimento de interesse saem do formulário
+function onTipoCadastroChange() {
+  const loc = $('cnTipo').value === 'locataria';
+  $('cnStageGroup').style.display = loc ? 'none' : '';
+  $('cnProcChips').closest('.form-group').style.display = loc ? 'none' : '';
+  if (loc) $('cnMetodoGroup').style.display = 'none';
+  else onProcChipChange();
+}
+
+// O método só é perguntado quando uma das remoções está marcada
+function onProcChipChange() {
+  const marcados = [...document.querySelectorAll('#cnProcChips input:checked')].map(x => x.value);
+  const mostra = marcados.some(temMetodo) && $('cnTipo').value !== 'locataria';
+  $('cnMetodoGroup').style.display = mostra ? '' : 'none';
 }
 
 function saveClient() {
   const name = $('cnName').value.trim();
   if (!name) return;
   const procs = [...document.querySelectorAll('#cnProcChips input:checked')].map(x => x.value);
+  const tipo = $('cnTipo').value || TIPO_PADRAO;
   const now = new Date();
   addOrMergeClient({
     name,
@@ -342,12 +388,17 @@ function saveClient() {
     local: $('cnLocal').value || LOCAL_PADRAO,
     bday: $('cnBday').value ? fmtDateBR($('cnBday').value) : '—',
     since: MONTHS[now.getMonth()].slice(0, 3) + ' ' + now.getFullYear(),
-    stage: $('cnStage').value,
-    procs,
+    stage: tipo === 'locataria' ? 'cliente_ativo' : $('cnStage').value,
+    tipo,
+    midia: $('cnMidia').value || '',
+    procs: tipo === 'locataria' ? [] : procs,
+    metodo: procs.some(temMetodo) && tipo !== 'locataria' ? $('cnMetodo').value : '',
     obs: $('cnObs').value,
   });
   closeModal('clientModal');
   $('cnName').value = '';
+  $('cnObs').value = '';
+  $('cnPhone').value = '';
   document.querySelectorAll('#cnProcChips input').forEach(i => { i.checked = false; });
 }
 
@@ -372,6 +423,7 @@ function saveProc() {
   c.procedimentos.unshift({
     tipo,
     sessao: PROCS_SEM_SESSAO.includes(tipo) ? null : (parseInt($('pmSessao').value) || 1),
+    metodo: temMetodo(tipo) ? $('pmMetodo').value : undefined,
     data,
     regiao: $('pmRegiao').value,
     obs: $('pmObs').value,

@@ -161,6 +161,7 @@ function closeClientDropOnOutsideClick(e) {
 // ── Inicialização ──
 function init() {
   hydrateIcons();
+  renderYearBars();
   initPeriod();
   initPainel();
   renderTopDate();
