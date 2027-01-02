@@ -182,4 +182,5 @@ function init() {
   startPolling();
 }
 
-init();
+// O sistema só monta depois que alguém entra (ver js/auth.js).
+iniciarSessao(init);

@@ -26,16 +26,38 @@
   <!-- O ?v= força o navegador a buscar os arquivos de novo depois de uma
        publicação. Sem ele o HTML novo pode carregar com CSS e JS velhos do
        cache, e a tela quebra. TROQUE ESSE NÚMERO A CADA PUBLICAÇÃO. -->
-  <link rel="stylesheet" href="css/base.css?v=20270101a"/>
-  <link rel="stylesheet" href="css/agenda.css?v=20270101a"/>
-  <link rel="stylesheet" href="css/crm.css?v=20270101a"/>
-  <link rel="stylesheet" href="css/financeiro.css?v=20270101a"/>
-  <link rel="stylesheet" href="css/painel.css?v=20270101a"/>
-  <link rel="stylesheet" href="css/responsive.css?v=20270101a"/>
+  <link rel="stylesheet" href="css/base.css?v=20270102a"/>
+  <link rel="stylesheet" href="css/agenda.css?v=20270102a"/>
+  <link rel="stylesheet" href="css/crm.css?v=20270102a"/>
+  <link rel="stylesheet" href="css/financeiro.css?v=20270102a"/>
+  <link rel="stylesheet" href="css/painel.css?v=20270102a"/>
+  <link rel="stylesheet" href="css/responsive.css?v=20270102a"/>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
-<body>
+<body class="travado">
+
+<!-- ═══ ENTRADA ═══
+     Vem visível de propósito: o sistema só aparece depois que o js/auth.js
+     confirma a sessão. JS quebrado = sistema fechado, não sistema aberto. -->
+<div class="login-gate" id="loginGate">
+  <form class="login-box" id="loginForm">
+    <div class="login-mark">M</div>
+    <div class="login-titulo">Morgana <span>Laser Removal</span></div>
+    <p class="login-sub">Entre para abrir o sistema.</p>
+    <div class="form-group">
+      <label class="form-label" for="loginEmail">E-mail</label>
+      <input class="form-input" type="email" id="loginEmail" name="email" autocomplete="username" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="loginSenha">Senha</label>
+      <input class="form-input" type="password" id="loginSenha" name="password" autocomplete="current-password" required/>
+    </div>
+    <p class="login-erro" id="loginErro" hidden></p>
+    <button type="submit" class="btn-primary login-btn" id="loginBtn">Entrar</button>
+  </form>
+</div>
+
 <div class="shell">
 
   <!-- ═══ MENU LATERAL ═══ -->
@@ -63,6 +85,9 @@
     </button>
     <button type="button" class="nav-item" onclick="goTo('config',this)" title="Configurações">
       <span class="nav-icon" data-icon="settings"></span><span class="nav-label">Ajustes</span>
+    </button>
+    <button type="button" class="nav-item" onclick="sair()" title="Sair do sistema">
+      <span class="nav-icon" data-icon="logout"></span><span class="nav-label">Sair</span>
     </button>
   </nav>
 
@@ -720,16 +745,17 @@
 </div>
 
 <!-- Scripts (a ordem importa: app.js inicializa tudo) -->
-<script src="js/config.js?v=20270101a"></script>
-<script src="js/utils.js?v=20270101a"></script>
-<script src="js/api.js?v=20270101a"></script>
-<script src="js/agenda.js?v=20270101a"></script>
-<script src="js/crm.js?v=20270101a"></script>
-<script src="js/financeiro.js?v=20270101a"></script>
-<script src="js/painel.js?v=20270101a"></script>
-<script src="js/whatsapp.js?v=20270101a"></script>
-<script src="js/configuracoes.js?v=20270101a"></script>
-<script src="js/tema.js?v=20270101a"></script>
-<script src="js/app.js?v=20270101a"></script>
+<script src="js/config.js?v=20270102a"></script>
+<script src="js/utils.js?v=20270102a"></script>
+<script src="js/api.js?v=20270102a"></script>
+<script src="js/auth.js?v=20270102a"></script>
+<script src="js/agenda.js?v=20270102a"></script>
+<script src="js/crm.js?v=20270102a"></script>
+<script src="js/financeiro.js?v=20270102a"></script>
+<script src="js/painel.js?v=20270102a"></script>
+<script src="js/whatsapp.js?v=20270102a"></script>
+<script src="js/configuracoes.js?v=20270102a"></script>
+<script src="js/tema.js?v=20270102a"></script>
+<script src="js/app.js?v=20270102a"></script>
 </body>
 </html>
